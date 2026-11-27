@@ -14,6 +14,34 @@ let nSeconds = 5;
 let margins = 25;
 let cursor = "█";
 
+function drawGrid() {
+  let xStart = 50;
+  let xEnd = 220;
+  let yStart = 390;
+  let yEnd = 590;
+  let nxLines = 8;
+  let nyLines = 10;
+  let xSpacing = (xEnd - xStart) / (nxLines - 1);
+  let ySpacing = (yEnd - yStart) / (nyLines - 1);
+
+  layer2d.stroke(low_green_hex);
+  // layer2d.stroke(med_green_hex);
+  layer2d.noFill();
+
+  for (let i = 0; i < nxLines; i++) {
+    layer2d.line(
+      xStart + i*xSpacing, yStart,
+      xStart + i*xSpacing, yEnd,
+    )
+  }
+  for (let i = 0; i < nyLines; i++) {
+    layer2d.line(
+      xStart, yStart + i*ySpacing,
+      xEnd, yStart + i*ySpacing,
+    )
+  }
+}
+
 function setup() {
   createCanvas(600, 800);
   layer3d = createGraphics(600, 800, WEBGL);

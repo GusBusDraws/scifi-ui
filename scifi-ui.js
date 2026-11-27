@@ -12,13 +12,23 @@ let colors = {
 }
 
 function drawBorder(
-  x, y, w, h, cornerRadius, borderColor=colors.console.hi_green
+  x, y, w, h, cornerRadius, borderColor=colors.console.hi_green,
+  objectName="border"
 ) {
   layer2d.noFill();
   layer2d.stroke(borderColor);
   layer2d.strokeWeight(2);
   layer2d.rect(x, y, w, h, cornerRadius);
   // layer2d.rect(25, 25, 0, 0, 50);
+  if (frameCount == 1) {
+    console.log(
+      {
+        "object": objectName,
+        "width": w,
+        "height": h,
+      }
+    )
+  }
 }
 
 function drawText(
@@ -304,30 +314,41 @@ function drawScrollingBanner(banner, y, nStates, characterColor) {
   layer2d.text(banner, width/2, y)
 }
 
-function drawGrid() {
-  let xStart = 50;
-  let xEnd = 220;
-  let yStart = 390;
-  let yEnd = 590;
-  let nxLines = 8;
-  let nyLines = 10;
-  let xSpacing = (xEnd - xStart) / (nxLines - 1);
-  let ySpacing = (yEnd - yStart) / (nyLines - 1);
+function drawGrid(
+  xMin,
+  xMax,
+  yMin,
+  yMax,
+  xLines,
+  yLines,
+  gridColor=colors.console.lo_green,
+  objectName="grid",
+) {
+  let xSpacing = (xMax - xMin) / (xLines - 1);
+  let ySpacing = (yMax - yMin) / (yLines - 1);
 
-  layer2d.stroke(low_green_hex);
-  // layer2d.stroke(med_green_hex);
+  layer2d.stroke(gridColor);
   layer2d.noFill();
 
-  for (let i = 0; i < nxLines; i++) {
+  for (let i = 0; i < xLines; i++) {
     layer2d.line(
-      xStart + i*xSpacing, yStart,
-      xStart + i*xSpacing, yEnd,
+      xMin + i*xSpacing, yMin,
+      xMin + i*xSpacing, yMax,
     )
   }
-  for (let i = 0; i < nyLines; i++) {
+  for (let i = 0; i < yLines; i++) {
     layer2d.line(
-      xStart, yStart + i*ySpacing,
-      xEnd, yStart + i*ySpacing,
+      xMin, yMin + i*ySpacing,
+      xMax, yMin + i*ySpacing,
+    )
+  }
+  if (frameCount == 1) {
+    console.log(
+      {
+        "object": objectName,
+        "width": xMax-xMin,
+        "height": yMax-yMin,
+      }
     )
   }
 }
