@@ -1,9 +1,21 @@
 // @ts-nocheck
 /// <reference path="./node_modules/@types/p5/global.d.ts" />
 
-function drawBorder(x, y, w, h, cornerRadius) {
+let colors = {
+  "console": {
+    "bg_green": "#010703",
+    "md_green": "#23783F",
+    "hi_green": "#4BF37C",
+    "hi_white": "#C6E6CF",
+    "lo_green": "#0E361B",
+  }
+}
+
+function drawBorder(
+  x, y, w, h, cornerRadius, borderColor=colors.console.hi_green
+) {
   layer2d.noFill();
-  layer2d.stroke(hi_green_hex);
+  layer2d.stroke(borderColor);
   layer2d.strokeWeight(2);
   layer2d.rect(x, y, w, h, cornerRadius);
   // layer2d.rect(25, 25, 0, 0, 50);
@@ -320,7 +332,9 @@ function drawGrid() {
   }
 }
 
-function drawWaveform(xMin, xMax, yMin, yMax, nWaves, nCycles) {
+function drawWaveform(
+  xMin, xMax, yMin, yMax, nWaves, nCycles, waveColor=colors.console.hi_green
+) {
   let a = (yMax - yMin) / 2;
   let w = 2*PI * nWaves / (xMax-xMin);
   let phase = 2*PI * nCycles * (frameCount - 1) / (fps * nSeconds);
@@ -328,7 +342,7 @@ function drawWaveform(xMin, xMax, yMin, yMax, nWaves, nCycles) {
 
   layer2d.push()
   layer2d.translate(xMin, yMax - a)
-  layer2d.stroke(hi_green_hex);
+  layer2d.stroke(waveColor);
   for (let x = 0; x < xMax-xMin; x+=xStep) {
     layer2d.line(
       x, a*sin(w*x + phase),
@@ -348,7 +362,7 @@ function drawFlower() {
 
   layer2d.push()
   layer2d.translate(50, 490)
-  layer2d.stroke(hi_green_hex);
+  layer2d.stroke(colors.console.hi_green);
   for (let x = 0; x < xMax; x+=xStep) {
     layer2d.line(
       x, 0,
@@ -371,11 +385,11 @@ function drawProgressBar() {
   let rectHeight = yEnd - yStart;
   for (let i = 0; i < nRects; i++) {
     if ((frameCount-1) % (fps * nSeconds) < (i + 1)*(fps * nSeconds / (nRects + 1)) ) {
-      layer2d.stroke(low_green_hex);
+      layer2d.stroke(colors.console.lo_green);
       layer2d.noFill();
     } else {
-      layer2d.stroke(hi_green_hex);
-      layer2d.fill(med_green_hex);
+      layer2d.stroke(colors.console.hi_green);
+      layer2d.fill(colors.console.md_green);
     }
     layer2d.rect(
       xStart + i*(rectWidth + spacing), yStart,
@@ -395,11 +409,11 @@ function drawVerticalProgressBar(xMin, xMax, yMin, yMax, nRects, spacing, direct
   let rectWidth = xMax - xMin;
   for (let i = 0; i < nRects; i++) {
     if ((frameCount-1) % (fps * nSeconds) < (i + 1)*(fps * nSeconds / (nRects + 1)) ) {
-      layer2d.stroke(low_green_hex);
+      layer2d.stroke(colors.console.lo_green);
       layer2d.noFill();
     } else {
-      layer2d.stroke(hi_green_hex);
-      layer2d.fill(med_green_hex);
+      layer2d.stroke(colors.console.hi_green);
+      layer2d.fill(colors.console.md_green);
     }
     layer2d.rect(
       xMin, yMin + i*directionSign*(rectHeight + spacing) - reverseOffset,
@@ -440,7 +454,7 @@ function drawSphere(
   }
   // Make the shape hollow/wireframe
   layer3d.noFill();
-  layer3d.stroke(hi_green_hex);
+  layer3d.stroke(colors.console.hi_green);
   layer3d.strokeWeight(2);
   // Draw a sphere
   layer3d.sphere(250, 16, 8);
@@ -452,8 +466,8 @@ function drawSphere(
 ///////////////////////
 
 function getBlinkColor(
-  onColor=hi_green_hex,
-  offColor=low_green_hex,
+  onColor=colors.console.hi_green,
+  offColor=colors.console.lo_green,
   onDuration=0.5,
   offDuration=0.5,
 ) {
