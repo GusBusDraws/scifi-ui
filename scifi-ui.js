@@ -319,24 +319,24 @@ function drawGrid(
   xMax,
   yMin,
   yMax,
-  xLines,
-  yLines,
+  nx,
+  ny,
   gridColor=colors.console.lo_green,
   objectName="grid",
 ) {
-  let xSpacing = (xMax - xMin) / (xLines - 1);
-  let ySpacing = (yMax - yMin) / (yLines - 1);
+  let xSpacing = (xMax - xMin) / (nx - 1);
+  let ySpacing = (yMax - yMin) / (ny - 1);
 
   layer2d.stroke(gridColor);
   layer2d.noFill();
 
-  for (let i = 0; i < xLines; i++) {
+  for (let i = 0; i < nx; i++) {
     layer2d.line(
       xMin + i*xSpacing, yMin,
       xMin + i*xSpacing, yMax,
     )
   }
-  for (let i = 0; i < yLines; i++) {
+  for (let i = 0; i < ny; i++) {
     layer2d.line(
       xMin, yMin + i*ySpacing,
       xMax, yMin + i*ySpacing,
@@ -351,6 +351,101 @@ function drawGrid(
       }
     )
   }
+}
+
+function make2DArray(nx, ny) {
+  let arr = new Array(nx)
+  for (i = 0; i < arr.length; i++) {
+    arr[i] = new Array(ny);
+  }
+  return arr;
+}
+
+function setupRandomWalker(
+  nx,
+  ny,
+  xSpacing,
+  ySpacing,
+) {
+  let grid = make2DArray(nx, ny)
+  let x = 0
+  let y = floor(random(ny))
+  // Make all nodes in the grid false except the random node just picked
+  for (let i = 0; i < nx; i++) {
+    for (let j = 0; j < ny; j++) {
+      grid[i][j] = false;
+    }
+  }
+  grid[x][y] = true;
+  return [grid, x, y];
+}
+
+function isValid(grid, i, j) {
+  // Return false if coords i, j are off the grid
+  let nx = grid.length
+  let ny = grid[0].length
+  if (i < 0 || i >= nx || j < 0 || j >= ny) {
+    return false;
+  }
+  // The grid is true where the walker has visited, so return !grid to
+  // determine whether or not location is valid
+  return !grid[i][j];
+}
+
+function drawRandomWalker(
+  grid,
+  x,
+  y,
+  xMin,
+  yMin,
+  xSpacing,
+  ySpacing,
+) {
+  let allSteps = [
+    {dx:  1, dy:  0},
+    {dx: -1, dy:  0},
+    {dx:  0, dy:  1},
+    {dx:  0, dy: -1},
+  ];
+  let possibleSteps = [];
+  // Check possibilities
+  for (let step of allSteps) {
+    let newX = x + step.dx;
+    let newY = y + step.dy;
+    // If new coord is on the canvas and not true in grid (already visited)
+    if (isValid(grid, newX, newY)) {
+      // If option is valid, put it in the possibleCells array
+      possibleSteps.push(step);
+    }
+  }
+
+  if (possibleSteps.length > 0) {
+    // Pick random option from options array
+    let step = random(possibleSteps);
+
+    layer2d.strokeWeight(10);
+    layer2d.stroke(colors.console.hi_green);
+    // layer2d.fill(colors.console.hi_green);
+    layer2d.beginShape();
+    layer2d.vertex(xMin + x * xSpacing, yMin + y * ySpacing);
+    console.log(xMin, yMin);
+    console.log(xMin + x * xSpacing, yMin + y * ySpacing);
+    // layer2d.circle(xMin + x * xSpacing, yMin + y * ySpacing, 50);
+    x += step.dx;
+    y += step.dy;
+    // layer2d.circle(xMin + x * xSpacing, yMin + y * ySpacing, 50);
+    layer2d.vertex(xMin + x * xSpacing, yMin + y * ySpacing);
+    layer2d.endShape();
+    grid[x][y] = true;
+    console.log(x,y)
+    return [grid, x, y];
+  }
+  let [newGrid, newX, newY] = setupRandomWalker(
+    grid.length, grid[0].length, xSpacing, ySpacing
+  )
+  console.log("Stuck! Starting over.")
+  console.log(newGrid, newX, newY)
+  return [newGrid, newX, newY]
 }
 
 function drawWaveform(

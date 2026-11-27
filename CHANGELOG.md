@@ -3,6 +3,7 @@
 ## 2026-11-27
 - Add `colors` object for storing color palette hex codes
 - Parameterize `drawGrid()`
+- Add `setupRandomWalker()` and `drawRandomWalker()`
 
 ## 2026-11-26
 - Add `make2DNetwork()` and `draw2DNetwork()`
