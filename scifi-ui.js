@@ -324,19 +324,19 @@ function drawGrid(
   gridColor=colors.console.lo_green,
   objectName="grid",
 ) {
-  let xSpacing = (xMax - xMin) / (nx - 1);
-  let ySpacing = (yMax - yMin) / (ny - 1);
+  let xSpacing = (xMax - xMin) / (nx);
+  let ySpacing = (yMax - yMin) / (ny);
 
   layer2d.stroke(gridColor);
   layer2d.noFill();
 
-  for (let i = 0; i < nx; i++) {
+  for (let i = 0; i < nx+1; i++) {
     layer2d.line(
       xMin + i*xSpacing, yMin,
       xMin + i*xSpacing, yMax,
     )
   }
-  for (let i = 0; i < ny; i++) {
+  for (let i = 0; i < ny+1; i++) {
     layer2d.line(
       xMin, yMin + i*ySpacing,
       xMax, yMin + i*ySpacing,
@@ -353,6 +353,17 @@ function drawGrid(
   }
 }
 
+function drawPoint(
+  x,
+  y,
+  pointDiameter=5,
+  pointColor=colors.console.hi_green,
+) {
+  layer2d.noStroke();
+  layer2d.fill(pointColor);
+  layer2d.circle(x, y, pointDiameter);
+}
+
 function make2DArray(nx, ny) {
   let arr = new Array(nx)
   for (i = 0; i < arr.length; i++) {
@@ -364,12 +375,11 @@ function make2DArray(nx, ny) {
 function setupRandomWalker(
   nx,
   ny,
-  xSpacing,
-  ySpacing,
 ) {
   let grid = make2DArray(nx, ny)
   let x = 0
   let y = floor(random(ny))
+  let cells = [[x, y]]
   // Make all nodes in the grid false except the random node just picked
   for (let i = 0; i < nx; i++) {
     for (let j = 0; j < ny; j++) {
@@ -377,7 +387,7 @@ function setupRandomWalker(
     }
   }
   grid[x][y] = true;
-  return [grid, x, y];
+  return [grid, cells];
 }
 
 function isValid(grid, i, j) {
@@ -394,13 +404,16 @@ function isValid(grid, i, j) {
 
 function drawRandomWalker(
   grid,
-  x,
-  y,
+  cells,
   xMin,
   yMin,
   xSpacing,
   ySpacing,
 ) {
+  let xOffset = xMin + xSpacing/2;
+  let yOffset = yMin + ySpacing/2;
+  drawPoint(xOffset + xSpacing*cells[0][0], yOffset + ySpacing*cells[0][1]);
+  let [x, y] = cells[cells.length - 1];
   let allSteps = [
     {dx:  1, dy:  0},
     {dx: -1, dy:  0},
@@ -420,32 +433,31 @@ function drawRandomWalker(
   }
 
   if (possibleSteps.length > 0) {
-    // Pick random option from options array
+    // Pick random step from valid steps
     let step = random(possibleSteps);
-
-    layer2d.strokeWeight(10);
-    layer2d.stroke(colors.console.hi_green);
-    // layer2d.fill(colors.console.hi_green);
-    layer2d.beginShape();
-    layer2d.vertex(xMin + x * xSpacing, yMin + y * ySpacing);
-    console.log(xMin, yMin);
-    console.log(xMin + x * xSpacing, yMin + y * ySpacing);
-    // layer2d.circle(xMin + x * xSpacing, yMin + y * ySpacing, 50);
     x += step.dx;
     y += step.dy;
-    // layer2d.circle(xMin + x * xSpacing, yMin + y * ySpacing, 50);
-    layer2d.vertex(xMin + x * xSpacing, yMin + y * ySpacing);
-    layer2d.endShape();
     grid[x][y] = true;
-    console.log(x,y)
-    return [grid, x, y];
+    cells.push([x, y]);
+    for (let i=1; i<cells.length; i++) {
+      let x1 = xOffset + xSpacing*cells[i-1][0]
+      let y1 = yOffset + ySpacing*cells[i-1][1]
+      let x2 = xOffset + xSpacing*cells[i][0]
+      let y2 = yOffset + ySpacing*cells[i][1]
+      layer2d.stroke(colors.console.hi_green);
+      layer2d.strokeWeight(2);
+      layer2d.noFill();
+      layer2d.line(x1, y1, x2, y2);
+      layer2d.fill(colors.console.hi_green);
+      layer2d.noStroke();
+      layer2d.circle(x2, y2, 5);
+    }
+  } else {
+    [grid, cells] = setupRandomWalker(
+      grid.length, grid[0].length, xSpacing, ySpacing
+    )
   }
-  let [newGrid, newX, newY] = setupRandomWalker(
-    grid.length, grid[0].length, xSpacing, ySpacing
-  )
-  console.log("Stuck! Starting over.")
-  console.log(newGrid, newX, newY)
-  return [newGrid, newX, newY]
+  return [grid, cells];
 }
 
 function drawWaveform(

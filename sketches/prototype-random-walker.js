@@ -4,7 +4,7 @@ let fps = 30;
 let nSeconds = 9;
 let margin = 25;
 let xMinGrid, xMaxGrid, yMinGrid, yMaxGrid, nxGrid, nyGrid;
-let rwGrid, rwX, rwY;
+let rwGrid, rwCells;
 
 function setup() {
   createCanvas(600, 800);
@@ -19,11 +19,9 @@ function setup() {
   nyGrid = 16;
   xSpacingGrid=(xMaxGrid-xMinGrid)/nxGrid;
   ySpacingGrid=(yMaxGrid-yMinGrid)/nyGrid;
-  [rwGrid, rwX, rwY] = setupRandomWalker(
+  [rwGrid, rwCells] = setupRandomWalker(
     nx=nxGrid,
     ny=nyGrid,
-    xSpacing=xSpacingGrid,
-    ySpacing=ySpacingGrid,
   )
   // saveGif("prototype-network.gif", nSeconds);
 }
@@ -50,12 +48,11 @@ function draw2d() {
     ny=nyGrid,
     gridColor=colors.console.lo_green,
   );
-  [rwGrid, rwX, rwY] = drawRandomWalker(
+  [rwGrid, rwCells] = drawRandomWalker(
     grid=rwGrid,
-    x=rwX,
-    y=rwY,
-    xMin=xMinGrid+xSpacingGrid/2,
-    yMin=yMinGrid+ySpacingGrid/2,
+    cells=rwCells,
+    xMin=xMinGrid,
+    yMin=yMinGrid,
     xSpacing=xSpacingGrid,
     ySpacing=ySpacingGrid,
   )
