@@ -1,5 +1,8 @@
 # Change Log
 
+## 2026-11-29
+- Add `drawTiles()` for drawing random tiles driven by noise
+
 ## 2026-11-28
 - Update `drawRandomWalker()` to line up with `drawGrid()`
 - Add `drawLoopedRandomWalker()` to loop the same random walker

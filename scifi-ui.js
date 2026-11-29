@@ -353,6 +353,52 @@ function drawGrid(
   }
 }
 
+function drawTiles(
+  grid,
+  xMin,
+  xMax,
+  yMin,
+  yMax,
+  nx,
+  ny,
+  noiseScale=0.75,
+  noiseThreshold=0.5,
+  onColor=colors.console.lo_green,
+  offColor=colors.console.bg_green,
+  strokeColor=colors.console.lo_green,
+  objectName="tiles",
+) {
+  let xSpacing = (xMax - xMin) / (nx);
+  let ySpacing = (yMax - yMin) / (ny);
+
+  layer2d.strokeWeight(2);
+  layer2d.stroke(strokeColor);
+
+  for (let i = 0; i < nx; i++) {
+    for (let j = 0; j < ny; j++) {
+      let c = noise(noiseScale*i, noiseScale*j);
+      if (c < noiseThreshold || grid[i][j]) {
+        layer2d.fill(offColor);
+      } else {
+        layer2d.fill(onColor);
+      }
+      layer2d.rect(
+        xMin + i*xSpacing, yMin + j*ySpacing,
+        xSpacing, ySpacing,
+      )
+    }
+  }
+  if (frameCount == 1) {
+    console.log(
+      {
+        "object": objectName,
+        "width": xMax-xMin,
+        "height": yMax-yMin,
+      }
+    )
+  }
+}
+
 function drawPoint(
   x,
   y,
@@ -411,8 +457,6 @@ function setupLoopedRandomWalker(
   let nLoops = 0
   while (isFound == false && nLoops < 1000) {
     [grid, cells] = growRandomWalker(grid=grid, cells=cells)
-    console.log("length:", cells.length)
-    console.log(cells[cells.length - 1][0])
     if (cells[cells.length - 1][0] == nx - 1) {
       isFound = true;
       break;

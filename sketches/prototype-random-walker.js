@@ -36,14 +36,29 @@ function draw2d() {
     h=height-2*margin,
     cornerRadius=margin,
   );
-  drawGrid(
+  drawText(
+    lines=["Searching..."],
+    font="Orbitron",
+    fontSize=50,
+    fontColor=colors.console.hi_white,
+    x=2*margin,
+    y=0.1*height,
+    lineSize=25,
+    centered=false,
+  );
+  drawTiles(
+    grid=rwGrid,
     xMin=xMinGrid,
     xMax=xMaxGrid,
     yMin=yMinGrid,
     yMax=yMaxGrid,
     nx=nxGrid,
     ny=nyGrid,
-    gridColor=colors.console.lo_green,
+    noiseScale=0.65,
+    noiseThreshold=0.4,
+    strokeColor=colors.console.md_green,
+    onColor=colors.console.lo_green,
+    offColor=colors.console.bg_green,
   );
   let rwIndex = Math.floor(
     ((frameCount - 1) % (fps * nSeconds)) /
