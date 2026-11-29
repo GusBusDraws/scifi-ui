@@ -402,17 +402,30 @@ function isValid(grid, i, j) {
   return !grid[i][j];
 }
 
-function drawRandomWalker(
+function setupLoopedRandomWalker(
+  nx,
+  ny,
+) {
+  let [grid, cells] = setupRandomWalker(nx=nx, ny=ny);
+  let isFound = false
+  let nLoops = 0
+  while (isFound == false && nLoops < 1000) {
+    [grid, cells] = growRandomWalker(grid=grid, cells=cells)
+    console.log("length:", cells.length)
+    console.log(cells[cells.length - 1][0])
+    if (cells[cells.length - 1][0] == nx - 1) {
+      isFound = true;
+      break;
+    }
+    nLoops += 1;
+  }
+  return [grid, cells]
+}
+
+function growRandomWalker(
   grid,
   cells,
-  xMin,
-  yMin,
-  xSpacing,
-  ySpacing,
 ) {
-  let xOffset = xMin + xSpacing/2;
-  let yOffset = yMin + ySpacing/2;
-  drawPoint(xOffset + xSpacing*cells[0][0], yOffset + ySpacing*cells[0][1]);
   let [x, y] = cells[cells.length - 1];
   let allSteps = [
     {dx:  1, dy:  0},
@@ -439,25 +452,38 @@ function drawRandomWalker(
     y += step.dy;
     grid[x][y] = true;
     cells.push([x, y]);
-    for (let i=1; i<cells.length; i++) {
-      let x1 = xOffset + xSpacing*cells[i-1][0]
-      let y1 = yOffset + ySpacing*cells[i-1][1]
-      let x2 = xOffset + xSpacing*cells[i][0]
-      let y2 = yOffset + ySpacing*cells[i][1]
-      layer2d.stroke(colors.console.hi_green);
-      layer2d.strokeWeight(2);
-      layer2d.noFill();
-      layer2d.line(x1, y1, x2, y2);
-      layer2d.fill(colors.console.hi_green);
-      layer2d.noStroke();
-      layer2d.circle(x2, y2, 5);
-    }
   } else {
-    [grid, cells] = setupRandomWalker(
-      grid.length, grid[0].length, xSpacing, ySpacing
-    )
+    console.log("Stuck! Resetting random walker.");
+    [grid, cells] = setupRandomWalker(grid.length, grid[0].length);
   }
   return [grid, cells];
+}
+
+function drawRandomWalker(
+  grid,
+  cells,
+  xMin,
+  yMin,
+  xSpacing,
+  ySpacing,
+) {
+  let xOffset = xMin + xSpacing/2;
+  let yOffset = yMin + ySpacing/2;
+  drawPoint(xOffset + xSpacing*cells[0][0], yOffset + ySpacing*cells[0][1]);
+  let [x, y] = cells[cells.length - 1];
+  for (let i=1; i<cells.length; i++) {
+    let x1 = xOffset + xSpacing*cells[i-1][0]
+    let y1 = yOffset + ySpacing*cells[i-1][1]
+    let x2 = xOffset + xSpacing*cells[i][0]
+    let y2 = yOffset + ySpacing*cells[i][1]
+    layer2d.stroke(colors.console.hi_green);
+    layer2d.strokeWeight(2);
+    layer2d.noFill();
+    layer2d.line(x1, y1, x2, y2);
+    layer2d.fill(colors.console.hi_green);
+    layer2d.noStroke();
+    layer2d.circle(x2, y2, 5);
+  }
 }
 
 function drawWaveform(

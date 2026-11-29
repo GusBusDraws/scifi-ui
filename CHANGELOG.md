@@ -2,6 +2,7 @@
 
 ## 2026-11-28
 - Update `drawRandomWalker()` to line up with `drawGrid()`
+- Add `drawLoopedRandomWalker()` to loop the same random walker
 
 ## 2026-11-27
 - Add `colors` object for storing color palette hex codes

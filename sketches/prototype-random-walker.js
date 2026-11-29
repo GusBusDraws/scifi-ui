@@ -1,7 +1,7 @@
 let layer3d;
 let layer2d;
 let fps = 30;
-let nSeconds = 9;
+let nSeconds = 5;
 let margin = 25;
 let xMinGrid, xMaxGrid, yMinGrid, yMaxGrid, nxGrid, nyGrid;
 let rwGrid, rwCells;
@@ -19,10 +19,7 @@ function setup() {
   nyGrid = 16;
   xSpacingGrid=(xMaxGrid-xMinGrid)/nxGrid;
   ySpacingGrid=(yMaxGrid-yMinGrid)/nyGrid;
-  [rwGrid, rwCells] = setupRandomWalker(
-    nx=nxGrid,
-    ny=nyGrid,
-  )
+  [rwGrid, rwCells] = setupLoopedRandomWalker(nx=nxGrid, ny=nyGrid);
   // saveGif("prototype-network.gif", nSeconds);
 }
 
@@ -48,9 +45,14 @@ function draw2d() {
     ny=nyGrid,
     gridColor=colors.console.lo_green,
   );
-  [rwGrid, rwCells] = drawRandomWalker(
+  let rwIndex = Math.floor(
+    ((frameCount - 1) % (fps * nSeconds)) /
+    (fps * nSeconds / rwCells.length)
+  );
+  console.log("rwIndex:", rwIndex)
+  drawRandomWalker(
     grid=rwGrid,
-    cells=rwCells,
+    cells=rwCells.slice(0, rwIndex+1),
     xMin=xMinGrid,
     yMin=yMinGrid,
     xSpacing=xSpacingGrid,
