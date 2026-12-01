@@ -51,6 +51,18 @@ function draw2d() {
     lineSize=25,
     centered=false,
   );
+  drawScrollingBanner(
+    banner="----------------------------",
+    y=0.16*height,
+    bStates=1,
+    chracterColor=colors.console.lo_green,
+  );
+  drawScrollingBanner(
+    banner="   -   -   -   -   -   -   -",
+    y=0.16*height,
+    bStates=4,
+    chracterColor=colors.console.hi_green,
+  );
   drawGrid(
     xMin=xMinGrid,
     xMax=xMaxGrid,
@@ -82,9 +94,21 @@ function draw2d() {
     fontSize=20,
     fontColor=colors.console.hi_white,
     x=2*margin,
-    y=0.75*height,
+    y=0.8*height,
     lineSize=25,
     centered=false,
+  );
+  drawScrollingBanner(
+    banner="----------------------------",
+    y=0.925*height,
+    bStates=1,
+    chracterColor=colors.console.lo_green,
+  );
+  drawScrollingBanner(
+    banner="   -   -   -   -   -   -   -",
+    y=0.925*height,
+    bStates=4,
+    chracterColor=colors.console.hi_green,
   );
 }
 
