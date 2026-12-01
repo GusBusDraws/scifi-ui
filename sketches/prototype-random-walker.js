@@ -42,9 +42,9 @@ function draw2d() {
   );
   textEnd = " . . ."
   drawText(
-    lines=["Searching" + textEnd.slice(0, 2*textEndIndex)],
+    lines=["Calculating route" + textEnd.slice(0, 2*textEndIndex)],
     font="Orbitron",
-    fontSize=50,
+    fontSize=40,
     fontColor=colors.console.hi_white,
     x=2*margin,
     y=0.1*height,
@@ -69,12 +69,17 @@ function draw2d() {
     xSpacing=xSpacingGrid,
     ySpacing=ySpacingGrid,
   );
-  drawText(
-    lines=[
-      "seconds:" + seconds
+  typeMultipleLines(
+    textLines=[
+      "Path is not direct.",
+      "",
+      "Could be interesting though.",
     ],
+    secondsPerLine=nSeconds/3,
+    typingSpeed=20,
+    duration=nSeconds,
     font="Roboto Mono",
-    fontSize=30,
+    fontSize=20,
     fontColor=colors.console.hi_white,
     x=2*margin,
     y=0.75*height,

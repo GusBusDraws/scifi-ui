@@ -2,6 +2,7 @@
 
 ## 2026-11-30
 - Add `incrementallyDrawRandomWalker()` to draw a looped walker to look like it's growing then shrinking
+- Add `typeMultipleLines()`
 
 ## 2026-11-29
 - Add `drawTiles()` for drawing random tiles driven by noise

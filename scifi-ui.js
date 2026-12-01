@@ -107,11 +107,6 @@ function typeText(
     }
   }
 
-  // let cycleFrameCount = fps * (onDuration + offDuration);
-  // let framePosition = (frameCount-1) % cycleFrameCount;
-  // if (framePosition < fps * onDuration) {
-  //   blinkColor = onColor;
-
   drawText(
     lines=[textToType],
     font=font,
@@ -122,6 +117,58 @@ function typeText(
     lineSize=lineSize,
     centered=centered,
   )
+}
+
+function typeMultipleLines(
+  textLines,
+  secondsPerLine,
+  typingSpeed,
+  duration,
+  font,
+  fontSize,
+  fontColor,
+  x,
+  y,
+  lineSize,
+  centered=false,
+) {
+  for (let i=0; i<textLines.length; i++) {
+    let textIndex = Math.floor(
+      (frameCount-1) % (fps * duration) /
+      (fps * duration / textLines.length)
+    )
+    let textString = textLines[i];
+    let nLines = textLines.length;
+    let endSeconds = 0.5;
+    for (let j=0; j<=textIndex; j++) {
+      if (j < textIndex) {
+        drawText(
+          [textLines[j]],
+          font,
+          fontSize,
+          fontColor,
+          x,
+          y+j*lineSize,
+          lineSize,
+          centered,
+        );
+      } else {
+        typeText(
+          textLines[j],
+          textLines[j].length/typingSpeed,
+          secondsPerLine - textLines[j].length/typingSpeed - endSeconds,
+          endSeconds,
+          font,
+          fontSize,
+          fontColor,
+          x,
+          y+j*lineSize,
+          lineSize,
+          centered,
+        );
+      }
+    }
+  }
 }
 
 function getIndexOfNLowest(arr, n) {
