@@ -1,7 +1,7 @@
 let layer3d;
 let layer2d;
 let fps = 30;
-let nSeconds = 5;
+let nSeconds = 6;
 let margin = 25;
 let xMinGrid, xMaxGrid, yMinGrid, yMaxGrid, nxGrid, nyGrid;
 let rwGrid, rwCells;
@@ -20,14 +20,14 @@ function setup() {
   xSpacingGrid=(xMaxGrid-xMinGrid)/nxGrid;
   ySpacingGrid=(yMaxGrid-yMinGrid)/nyGrid;
   [rwGrid, rwCells] = setupLoopedRandomWalker(nx=nxGrid, ny=nyGrid);
-  // saveGif("prototype-network.gif", nSeconds);
+  // saveGif("prototype-random-walker.gif", nSeconds);
 }
 
 function draw2d() {
-  xMinGrid = 2*margin;
-  xMaxGrid = width-2*margin;
-  yMinGrid = 0.2*height;
-  yMaxGrid = 0.7*height;
+  let seconds = Math.floor(
+    (frameCount - 1) % (fps * nSeconds) /
+    (fps * nSeconds) * nSeconds
+  )
   layer2d.clear();
   drawBorder(
     x=margin,
@@ -36,8 +36,13 @@ function draw2d() {
     h=height-2*margin,
     cornerRadius=margin,
   );
+  let textEndIndex = Math.floor(
+    ((frameCount - 1) % (fps * (nSeconds/2))) /
+    (fps * (nSeconds/2) / (nSeconds/2 +1))
+  );
+  textEnd = " . . ."
   drawText(
-    lines=["Searching..."],
+    lines=["Searching" + textEnd.slice(0, 2*textEndIndex)],
     font="Orbitron",
     fontSize=50,
     fontColor=colors.console.hi_white,
@@ -46,33 +51,36 @@ function draw2d() {
     lineSize=25,
     centered=false,
   );
-  drawTiles(
-    grid=rwGrid,
+  drawGrid(
     xMin=xMinGrid,
     xMax=xMaxGrid,
     yMin=yMinGrid,
     yMax=yMaxGrid,
     nx=nxGrid,
     ny=nyGrid,
-    noiseScale=0.65,
-    noiseThreshold=0.4,
     strokeColor=colors.console.md_green,
-    onColor=colors.console.lo_green,
-    offColor=colors.console.bg_green,
   );
-  let rwIndex = Math.floor(
-    ((frameCount - 1) % (fps * nSeconds)) /
-    (fps * nSeconds / rwCells.length)
-  );
-  console.log("rwIndex:", rwIndex)
-  drawRandomWalker(
+  incrementallyDrawRandomWalker(
+    secondsPassed=seconds,
     grid=rwGrid,
-    cells=rwCells.slice(0, rwIndex+1),
+    cells=rwCells,
     xMin=xMinGrid,
     yMin=yMinGrid,
     xSpacing=xSpacingGrid,
     ySpacing=ySpacingGrid,
-  )
+  );
+  drawText(
+    lines=[
+      "seconds:" + seconds
+    ],
+    font="Roboto Mono",
+    fontSize=30,
+    fontColor=colors.console.hi_white,
+    x=2*margin,
+    y=0.75*height,
+    lineSize=25,
+    centered=false,
+  );
 }
 
 function draw3d() {

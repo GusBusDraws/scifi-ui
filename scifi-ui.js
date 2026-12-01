@@ -530,6 +530,40 @@ function drawRandomWalker(
   }
 }
 
+function incrementallyDrawRandomWalker(
+  secondsPassed,
+  grid,
+  cells,
+  xMin,
+  yMin,
+  xSpacing,
+  ySpacing,
+) {
+  let rwStartIndex = 0;
+  let rwEndIndex = rwCells.length - 1;
+  if (secondsPassed < nSeconds/2) {
+    rwStartIndex = 0;
+    rwEndIndex = Math.floor(
+      ((frameCount - 1) % (fps * (nSeconds))) /
+      (fps * (nSeconds/2) / rwCells.length)
+    );
+  } else {
+    rwEndIndex = rwCells.length - 1;
+    rwStartIndex = Math.floor(
+      ((frameCount - 1) % (fps * (nSeconds))) /
+      (fps * (nSeconds/2) / rwCells.length)
+    ) - (rwCells.length);
+  }
+  drawRandomWalker(
+    grid=rwGrid,
+    cells=rwCells.slice(rwStartIndex, rwEndIndex+1),
+    xMin=xMinGrid,
+    yMin=yMinGrid,
+    xSpacing=xSpacingGrid,
+    ySpacing=ySpacingGrid,
+  )
+}
+
 function drawWaveform(
   xMin, xMax, yMin, yMax, nWaves, nCycles, waveColor=colors.console.hi_green
 ) {
