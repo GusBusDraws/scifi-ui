@@ -196,7 +196,15 @@ function getNextLowestUnusedIndex(nodes, edges, i, startN) {
   return getNextLowestUnusedIndex(nodes, edges, i, startN+1)
 }
 
-function make2DNetwork(nNodes, xMin, xMax, yMin, yMax) {
+function make2DNetwork(
+  nNodes,
+  xMin,
+  xMax,
+  yMin,
+  yMax,
+  addExtraConnectionsChance=0,
+  extraConnectionsStart=2,
+) {
   let nodes = [];
   let edges = [];
   let distances = {};
@@ -228,6 +236,12 @@ function make2DNetwork(nNodes, xMin, xMax, yMin, yMax) {
     let nextMinIndex = getNextLowestUnusedIndex(nodes, edges, i, 1)
     console.log(edges.includes([nextMinIndex, i]))
     edges.push([i, nextMinIndex])
+    if (random(1) < addExtraConnectionsChance) {
+      nextMinIndex = getNextLowestUnusedIndex(
+        nodes, edges, i, extraConnectionsStart
+      );
+      edges.push([i, nextMinIndex]);
+    }
   }
   return [nodes, edges]
 }
@@ -757,4 +771,24 @@ function getBlinkColor(
     blinkColor = onColor;
   }
   return blinkColor;
+}
+
+function keyPressed() {
+  // Set spacebar to toggle play/pause of drawing loop
+  if (key === ' ') {
+    if (isLooping()) {
+      noLoop();
+      console.log('STOPPED. Press SPACE to resume.')
+    } else {
+      loop();
+      console.log('RESUMED. Press SPACE to stop.')
+    }
+  }
+  if (key === 's') {
+    save("sketch.png");
+    console.log('Frame saved as image.')
+  }
+  if (key === 'r') {
+    resetSketch();
+  }
 }

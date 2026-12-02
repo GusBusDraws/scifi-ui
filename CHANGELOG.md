@@ -1,5 +1,8 @@
 # Change Log
 
+## 2026-12-01
+- Add parameters `addExtraConnectionsChance` and `extraConnectionsStart` to `make2DNetwork()`
+
 ## 2026-11-30
 - Add `incrementallyDrawRandomWalker()` to draw a looped walker to look like it's growing then shrinking
 - Add `typeMultipleLines()`
