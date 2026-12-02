@@ -1,5 +1,21 @@
 # Change Log
 
+## 2026-11-30
+- Add `incrementallyDrawRandomWalker()` to draw a looped walker to look like it's growing then shrinking
+- Add `typeMultipleLines()`
+
+## 2026-11-29
+- Add `drawTiles()` for drawing random tiles driven by noise
+
+## 2026-11-28
+- Update `drawRandomWalker()` to line up with `drawGrid()`
+- Add `drawLoopedRandomWalker()` to loop the same random walker
+
+## 2026-11-27
+- Add `colors` object for storing color palette hex codes
+- Parameterize `drawGrid()`
+- Add `setupRandomWalker()` and `drawRandomWalker()`
+
 ## 2026-11-26
 - Add `make2DNetwork()` and `draw2DNetwork()`
 - Add `moveNodes()` to move the nodes and change the direction of movement in x and y

@@ -1,12 +1,34 @@
 // @ts-nocheck
 /// <reference path="./node_modules/@types/p5/global.d.ts" />
 
-function drawBorder(x, y, w, h, cornerRadius) {
+let colors = {
+  "console": {
+    "bg_green": "#010703",
+    "md_green": "#23783F",
+    "hi_green": "#4BF37C",
+    "hi_white": "#C6E6CF",
+    "lo_green": "#0E361B",
+  }
+}
+
+function drawBorder(
+  x, y, w, h, cornerRadius, borderColor=colors.console.hi_green,
+  objectName="border"
+) {
   layer2d.noFill();
-  layer2d.stroke(hi_green_hex);
+  layer2d.stroke(borderColor);
   layer2d.strokeWeight(2);
   layer2d.rect(x, y, w, h, cornerRadius);
   // layer2d.rect(25, 25, 0, 0, 50);
+  if (frameCount == 1) {
+    console.log(
+      {
+        "object": objectName,
+        "width": w,
+        "height": h,
+      }
+    )
+  }
 }
 
 function drawText(
@@ -85,11 +107,6 @@ function typeText(
     }
   }
 
-  // let cycleFrameCount = fps * (onDuration + offDuration);
-  // let framePosition = (frameCount-1) % cycleFrameCount;
-  // if (framePosition < fps * onDuration) {
-  //   blinkColor = onColor;
-
   drawText(
     lines=[textToType],
     font=font,
@@ -100,6 +117,58 @@ function typeText(
     lineSize=lineSize,
     centered=centered,
   )
+}
+
+function typeMultipleLines(
+  textLines,
+  secondsPerLine,
+  typingSpeed,
+  duration,
+  font,
+  fontSize,
+  fontColor,
+  x,
+  y,
+  lineSize,
+  centered=false,
+) {
+  for (let i=0; i<textLines.length; i++) {
+    let textIndex = Math.floor(
+      (frameCount-1) % (fps * duration) /
+      (fps * duration / textLines.length)
+    )
+    let textString = textLines[i];
+    let nLines = textLines.length;
+    let endSeconds = 0.5;
+    for (let j=0; j<=textIndex; j++) {
+      if (j < textIndex) {
+        drawText(
+          [textLines[j]],
+          font,
+          fontSize,
+          fontColor,
+          x,
+          y+j*lineSize,
+          lineSize,
+          centered,
+        );
+      } else {
+        typeText(
+          textLines[j],
+          textLines[j].length/typingSpeed,
+          secondsPerLine - textLines[j].length/typingSpeed - endSeconds,
+          endSeconds,
+          font,
+          fontSize,
+          fontColor,
+          x,
+          y+j*lineSize,
+          lineSize,
+          centered,
+        );
+      }
+    }
+  }
 }
 
 function getIndexOfNLowest(arr, n) {
@@ -292,35 +361,259 @@ function drawScrollingBanner(banner, y, nStates, characterColor) {
   layer2d.text(banner, width/2, y)
 }
 
-function drawGrid() {
-  let xStart = 50;
-  let xEnd = 220;
-  let yStart = 390;
-  let yEnd = 590;
-  let nxLines = 8;
-  let nyLines = 10;
-  let xSpacing = (xEnd - xStart) / (nxLines - 1);
-  let ySpacing = (yEnd - yStart) / (nyLines - 1);
+function drawGrid(
+  xMin,
+  xMax,
+  yMin,
+  yMax,
+  nx,
+  ny,
+  gridColor=colors.console.lo_green,
+  objectName="grid",
+) {
+  let xSpacing = (xMax - xMin) / (nx);
+  let ySpacing = (yMax - yMin) / (ny);
 
-  layer2d.stroke(low_green_hex);
-  // layer2d.stroke(med_green_hex);
+  layer2d.stroke(gridColor);
   layer2d.noFill();
 
-  for (let i = 0; i < nxLines; i++) {
+  for (let i = 0; i < nx+1; i++) {
     layer2d.line(
-      xStart + i*xSpacing, yStart,
-      xStart + i*xSpacing, yEnd,
+      xMin + i*xSpacing, yMin,
+      xMin + i*xSpacing, yMax,
     )
   }
-  for (let i = 0; i < nyLines; i++) {
+  for (let i = 0; i < ny+1; i++) {
     layer2d.line(
-      xStart, yStart + i*ySpacing,
-      xEnd, yStart + i*ySpacing,
+      xMin, yMin + i*ySpacing,
+      xMax, yMin + i*ySpacing,
+    )
+  }
+  if (frameCount == 1) {
+    console.log(
+      {
+        "object": objectName,
+        "width": xMax-xMin,
+        "height": yMax-yMin,
+      }
     )
   }
 }
 
-function drawWaveform(xMin, xMax, yMin, yMax, nWaves, nCycles) {
+function drawTiles(
+  grid,
+  xMin,
+  xMax,
+  yMin,
+  yMax,
+  nx,
+  ny,
+  noiseScale=0.75,
+  noiseThreshold=0.5,
+  onColor=colors.console.lo_green,
+  offColor=colors.console.bg_green,
+  strokeColor=colors.console.lo_green,
+  objectName="tiles",
+) {
+  let xSpacing = (xMax - xMin) / (nx);
+  let ySpacing = (yMax - yMin) / (ny);
+
+  layer2d.strokeWeight(2);
+  layer2d.stroke(strokeColor);
+
+  for (let i = 0; i < nx; i++) {
+    for (let j = 0; j < ny; j++) {
+      let c = noise(noiseScale*i, noiseScale*j);
+      if (c < noiseThreshold || grid[i][j]) {
+        layer2d.fill(offColor);
+      } else {
+        layer2d.fill(onColor);
+      }
+      layer2d.rect(
+        xMin + i*xSpacing, yMin + j*ySpacing,
+        xSpacing, ySpacing,
+      )
+    }
+  }
+  if (frameCount == 1) {
+    console.log(
+      {
+        "object": objectName,
+        "width": xMax-xMin,
+        "height": yMax-yMin,
+      }
+    )
+  }
+}
+
+function drawPoint(
+  x,
+  y,
+  pointDiameter=5,
+  pointColor=colors.console.hi_green,
+) {
+  layer2d.noStroke();
+  layer2d.fill(pointColor);
+  layer2d.circle(x, y, pointDiameter);
+}
+
+function make2DArray(nx, ny) {
+  let arr = new Array(nx)
+  for (i = 0; i < arr.length; i++) {
+    arr[i] = new Array(ny);
+  }
+  return arr;
+}
+
+function setupRandomWalker(
+  nx,
+  ny,
+) {
+  let grid = make2DArray(nx, ny)
+  let x = 0
+  let y = floor(random(ny))
+  let cells = [[x, y]]
+  // Make all nodes in the grid false except the random node just picked
+  for (let i = 0; i < nx; i++) {
+    for (let j = 0; j < ny; j++) {
+      grid[i][j] = false;
+    }
+  }
+  grid[x][y] = true;
+  return [grid, cells];
+}
+
+function isValid(grid, i, j) {
+  // Return false if coords i, j are off the grid
+  let nx = grid.length
+  let ny = grid[0].length
+  if (i < 0 || i >= nx || j < 0 || j >= ny) {
+    return false;
+  }
+  // The grid is true where the walker has visited, so return !grid to
+  // determine whether or not location is valid
+  return !grid[i][j];
+}
+
+function setupLoopedRandomWalker(
+  nx,
+  ny,
+) {
+  let [grid, cells] = setupRandomWalker(nx=nx, ny=ny);
+  let isFound = false
+  let nLoops = 0
+  while (isFound == false && nLoops < 1000) {
+    [grid, cells] = growRandomWalker(grid=grid, cells=cells)
+    if (cells[cells.length - 1][0] == nx - 1) {
+      isFound = true;
+      break;
+    }
+    nLoops += 1;
+  }
+  return [grid, cells]
+}
+
+function growRandomWalker(
+  grid,
+  cells,
+) {
+  let [x, y] = cells[cells.length - 1];
+  let allSteps = [
+    {dx:  1, dy:  0},
+    {dx: -1, dy:  0},
+    {dx:  0, dy:  1},
+    {dx:  0, dy: -1},
+  ];
+  let possibleSteps = [];
+  // Check possibilities
+  for (let step of allSteps) {
+    let newX = x + step.dx;
+    let newY = y + step.dy;
+    // If new coord is on the canvas and not true in grid (already visited)
+    if (isValid(grid, newX, newY)) {
+      // If option is valid, put it in the possibleCells array
+      possibleSteps.push(step);
+    }
+  }
+
+  if (possibleSteps.length > 0) {
+    // Pick random step from valid steps
+    let step = random(possibleSteps);
+    x += step.dx;
+    y += step.dy;
+    grid[x][y] = true;
+    cells.push([x, y]);
+  } else {
+    console.log("Stuck! Resetting random walker.");
+    [grid, cells] = setupRandomWalker(grid.length, grid[0].length);
+  }
+  return [grid, cells];
+}
+
+function drawRandomWalker(
+  grid,
+  cells,
+  xMin,
+  yMin,
+  xSpacing,
+  ySpacing,
+) {
+  let xOffset = xMin + xSpacing/2;
+  let yOffset = yMin + ySpacing/2;
+  drawPoint(xOffset + xSpacing*cells[0][0], yOffset + ySpacing*cells[0][1]);
+  let [x, y] = cells[cells.length - 1];
+  for (let i=1; i<cells.length; i++) {
+    let x1 = xOffset + xSpacing*cells[i-1][0]
+    let y1 = yOffset + ySpacing*cells[i-1][1]
+    let x2 = xOffset + xSpacing*cells[i][0]
+    let y2 = yOffset + ySpacing*cells[i][1]
+    layer2d.stroke(colors.console.hi_green);
+    layer2d.strokeWeight(2);
+    layer2d.noFill();
+    layer2d.line(x1, y1, x2, y2);
+    layer2d.fill(colors.console.hi_green);
+    layer2d.noStroke();
+    layer2d.circle(x2, y2, 5);
+  }
+}
+
+function incrementallyDrawRandomWalker(
+  secondsPassed,
+  grid,
+  cells,
+  xMin,
+  yMin,
+  xSpacing,
+  ySpacing,
+) {
+  let rwStartIndex = 0;
+  let rwEndIndex = rwCells.length - 1;
+  if (secondsPassed < nSeconds/2) {
+    rwStartIndex = 0;
+    rwEndIndex = Math.floor(
+      ((frameCount - 1) % (fps * (nSeconds))) /
+      (fps * (nSeconds/2) / rwCells.length)
+    );
+  } else {
+    rwEndIndex = rwCells.length - 1;
+    rwStartIndex = Math.floor(
+      ((frameCount - 1) % (fps * (nSeconds))) /
+      (fps * (nSeconds/2) / rwCells.length)
+    ) - (rwCells.length);
+  }
+  drawRandomWalker(
+    grid=rwGrid,
+    cells=rwCells.slice(rwStartIndex, rwEndIndex+1),
+    xMin=xMinGrid,
+    yMin=yMinGrid,
+    xSpacing=xSpacingGrid,
+    ySpacing=ySpacingGrid,
+  )
+}
+
+function drawWaveform(
+  xMin, xMax, yMin, yMax, nWaves, nCycles, waveColor=colors.console.hi_green
+) {
   let a = (yMax - yMin) / 2;
   let w = 2*PI * nWaves / (xMax-xMin);
   let phase = 2*PI * nCycles * (frameCount - 1) / (fps * nSeconds);
@@ -328,7 +621,7 @@ function drawWaveform(xMin, xMax, yMin, yMax, nWaves, nCycles) {
 
   layer2d.push()
   layer2d.translate(xMin, yMax - a)
-  layer2d.stroke(hi_green_hex);
+  layer2d.stroke(waveColor);
   for (let x = 0; x < xMax-xMin; x+=xStep) {
     layer2d.line(
       x, a*sin(w*x + phase),
@@ -348,7 +641,7 @@ function drawFlower() {
 
   layer2d.push()
   layer2d.translate(50, 490)
-  layer2d.stroke(hi_green_hex);
+  layer2d.stroke(colors.console.hi_green);
   for (let x = 0; x < xMax; x+=xStep) {
     layer2d.line(
       x, 0,
@@ -371,11 +664,11 @@ function drawProgressBar() {
   let rectHeight = yEnd - yStart;
   for (let i = 0; i < nRects; i++) {
     if ((frameCount-1) % (fps * nSeconds) < (i + 1)*(fps * nSeconds / (nRects + 1)) ) {
-      layer2d.stroke(low_green_hex);
+      layer2d.stroke(colors.console.lo_green);
       layer2d.noFill();
     } else {
-      layer2d.stroke(hi_green_hex);
-      layer2d.fill(med_green_hex);
+      layer2d.stroke(colors.console.hi_green);
+      layer2d.fill(colors.console.md_green);
     }
     layer2d.rect(
       xStart + i*(rectWidth + spacing), yStart,
@@ -395,11 +688,11 @@ function drawVerticalProgressBar(xMin, xMax, yMin, yMax, nRects, spacing, direct
   let rectWidth = xMax - xMin;
   for (let i = 0; i < nRects; i++) {
     if ((frameCount-1) % (fps * nSeconds) < (i + 1)*(fps * nSeconds / (nRects + 1)) ) {
-      layer2d.stroke(low_green_hex);
+      layer2d.stroke(colors.console.lo_green);
       layer2d.noFill();
     } else {
-      layer2d.stroke(hi_green_hex);
-      layer2d.fill(med_green_hex);
+      layer2d.stroke(colors.console.hi_green);
+      layer2d.fill(colors.console.md_green);
     }
     layer2d.rect(
       xMin, yMin + i*directionSign*(rectHeight + spacing) - reverseOffset,
@@ -440,7 +733,7 @@ function drawSphere(
   }
   // Make the shape hollow/wireframe
   layer3d.noFill();
-  layer3d.stroke(hi_green_hex);
+  layer3d.stroke(colors.console.hi_green);
   layer3d.strokeWeight(2);
   // Draw a sphere
   layer3d.sphere(250, 16, 8);
@@ -452,8 +745,8 @@ function drawSphere(
 ///////////////////////
 
 function getBlinkColor(
-  onColor=hi_green_hex,
-  offColor=low_green_hex,
+  onColor=colors.console.hi_green,
+  offColor=colors.console.lo_green,
   onDuration=0.5,
   offDuration=0.5,
 ) {

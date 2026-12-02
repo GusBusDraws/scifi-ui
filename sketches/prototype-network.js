@@ -33,7 +33,7 @@ function setup() {
   )
   moveDiameters = getMoveDiameters(nNodes, 10, 50)
   moveDirections = getMoveDirections(nNodes)
-  // saveGif("prototype-network.gif", nSeconds);
+  // saveGif("prototype-network-3.gif", nSeconds);
 }
 
 function draw2d() {
@@ -43,12 +43,12 @@ function draw2d() {
   yMax = 0.8*height;
   layer2d.clear();
   drawText(
-    lines=["W A R N I N G"],
+    lines=["W  A  R  N  I  N  G"],
     font="Orbitron",
     fontSize=50,
     fontColor=hi_white_hex,
     x=width/2,
-    y=0.125*height,
+    y=0.12*height,
     lineSize=25,
     centered=true,
   )
@@ -58,6 +58,13 @@ function draw2d() {
     w=width-2*margin,
     h=height-2*margin,
     cornerRadius=margin,
+  );
+  drawBorder(
+    x=2*margin,
+    y=2*margin,
+    w=width-4*margin,
+    h=yMin-3*margin,
+    cornerRadius=margin/2,
   );
   drawBorder(
     x=xMin,
@@ -94,7 +101,7 @@ function draw2d() {
     fontSize=20,
     fontColor=hi_green_hex,
     x=margin*3,
-    y=0.75*height,
+    y=yMax-margin,
     lineSize=25,
     centered=false,
     cursorBlinkDuration=1,
@@ -103,11 +110,20 @@ function draw2d() {
   )
   drawWaveform(
     xMin=2*margin,
-    xMax=width-2*margin,
+    xMax=width-5*margin,
     yMin=0.8*height+margin,
     yMax=height-2*margin,
     nWaves=1,
     nCycles=1,
+  )
+  drawVerticalProgressBar(
+    xMin=width-4*margin,
+    xMax=width-2*margin,
+    yMin=0.8*height+margin,
+    yMax=height-2*margin,
+    nRects=nSeconds,
+    spacing=margin/nSeconds,
+    directionSign=-1,
   )
 }
 
