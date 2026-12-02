@@ -48,6 +48,12 @@ function setup() {
 
 function drawLayer(layer, moveDiameters, moveDirections) {
   layer.clear();
+  drawBezierBorder({
+    "margin": margin,
+    "cornerRadius": margin/2,
+    "layer": layer,
+    "debug": true,
+  })
   nodes = moveNodesInLoop(
     nodes,
     nSeconds,

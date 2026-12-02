@@ -31,6 +31,133 @@ function drawBorder(
   }
 }
 
+function drawBezierBorder(
+  {
+    margin=25,
+    cornerRadius=25,
+    layer=layer2d,
+    strokeColor="#fff",
+    debug=false,
+  } = {}
+) {
+    layer.noFill();
+    let corners = [
+      [margin, margin],
+      [width/2-margin, margin],
+      [width/2+margin, 2*margin],
+      [width-margin, 2*margin],
+      [width-margin, height-margin],
+      [margin, height-margin],
+      [margin, margin],
+    ]
+    layer.strokeWeight(2);
+    layer.stroke("#00f");
+    if (debug) {
+      for (let i=1; i<corners.length; i++) {
+        layer.line(
+          corners[i-1][0], corners[i-1][1],
+          corners[i][0], corners[i][1],
+        );
+      }
+    }
+
+    let bezierEndpoints = [
+      // [margin, margin],
+      [margin, margin+cornerRadius],
+      [margin+cornerRadius, margin],
+      // [width/2-margin, margin],
+      [width/2-margin-cornerRadius, margin],
+      [width/2-margin+cornerRadius, margin+cornerRadius/2],
+      // [width/2+margin, 2*margin],
+      [width/2+margin-cornerRadius, 2*margin-cornerRadius/2],
+      [width/2+margin+cornerRadius, 2*margin],
+      // [width-margin, 2*margin],
+      [width-margin-cornerRadius, 2*margin],
+      [width-margin, 2*margin+cornerRadius],
+      // [width-margin, height-margin],
+      [width-margin, height-margin-cornerRadius],
+      [width-margin-cornerRadius, height-margin],
+      // [margin, height-margin],
+      [margin+cornerRadius, height-margin],
+      [margin, height-margin-cornerRadius],
+    ]
+    if (debug) {
+      layer.strokeWeight(5);
+      layer.stroke("#0f0");
+      for (let i=0; i<bezierEndpoints.length; i++) {
+        layer.point(
+          bezierEndpoints[i][0], bezierEndpoints[i][1],
+        );
+      }
+    }
+
+    let bezierHandles = [
+      // [margin, margin],
+      // [margin, margin+cornerRadius],
+      // [margin+cornerRadius, margin],
+      [margin, margin+cornerRadius/2],
+      [margin+cornerRadius/2, margin],
+      // [width/2-margin, margin],
+      // [width/2-margin-cornerRadius, margin],
+      // [width/2-margin+cornerRadius, margin+cornerRadius/2],
+      [width/2-margin-cornerRadius/2, margin],
+      [width/2-margin+cornerRadius/2, margin+cornerRadius/4],
+      // [width/2+margin, 2*margin],
+      // [width/2+margin-cornerRadius, 2*margin-cornerRadius/2],
+      // [width/2+margin+cornerRadius, 2*margin],
+      [width/2+margin-cornerRadius/2, 2*margin-cornerRadius/4],
+      [width/2+margin+cornerRadius/2, 2*margin],
+      // [width-margin, 2*margin],
+      // [width-margin-cornerRadius, 2*margin],
+      // [width-margin, 2*margin+cornerRadius],
+      [width-margin-cornerRadius/2, 2*margin],
+      [width-margin, 2*margin+cornerRadius/2],
+      // [width-margin, height-margin],
+      // [width-margin, height-margin-cornerRadius],
+      // [width-margin-cornerRadius, height-margin],
+      [width-margin, height-margin-cornerRadius/2],
+      [width-margin-cornerRadius/2, height-margin],
+      // [margin, height-margin],
+      // [margin+cornerRadius, height-margin],
+      // [margin, height-margin-cornerRadius],
+      [margin+cornerRadius/2, height-margin],
+      [margin, height-margin-cornerRadius/2],
+    ]
+    if (debug) {
+      layer.strokeWeight(5);
+      layer.stroke("#f00");
+      for (let i=0; i<bezierHandles.length; i++) {
+        layer.point(
+          bezierHandles[i][0], bezierHandles[i][1],
+        );
+      }
+    }
+
+    layer.strokeWeight(1);
+    layer.stroke("#fff");
+    for (let i=0; i<bezierEndpoints.length; i+=2) {
+      layer.bezier(
+        bezierEndpoints[i][0], bezierEndpoints[i][1],
+        bezierHandles[i][0], bezierHandles[i][1],
+        bezierHandles[i+1][0], bezierHandles[i+1][1],
+        bezierEndpoints[i+1][0], bezierEndpoints[i+1][1],
+      );
+    }
+    for (let i=1; i<bezierEndpoints.length; i+=2) {
+      if (i<(bezierEndpoints.length-1)) {
+        layer.line(
+          bezierEndpoints[i][0], bezierEndpoints[i][1],
+          bezierEndpoints[i+1][0], bezierEndpoints[i+1][1],
+        );
+      } else {
+        layer.line(
+          bezierEndpoints[i][0], bezierEndpoints[i][1],
+          bezierEndpoints[0][0], bezierEndpoints[0][1],
+        );
+      }
+    }
+}
+
 function drawText(
   lines,
   font,
@@ -338,20 +465,21 @@ function draw2DNetwork(
   edgeWidth,
   nodeColor,
   edgeColor,
+  frameBuffer=layer2d,
 ) {
-  layer2d.noFill();
-  layer2d.strokeWeight(edgeWidth);
-  layer2d.stroke(edgeColor);
+  frameBuffer.noFill();
+  frameBuffer.strokeWeight(edgeWidth);
+  frameBuffer.stroke(edgeColor);
   for (let i=0; i<edges.length; i++) {
-    layer2d.line(
+    frameBuffer.line(
       nodes[edges[i][0]].x, nodes[edges[i][0]].y,
       nodes[edges[i][1]].x, nodes[edges[i][1]].y,
     )
   }
   for (let i=0; i<nodes.length; i++) {
-    layer2d.noStroke();
-    layer2d.fill(nodeColor);
-    layer2d.circle(nodes[i].x, nodes[i].y, nodeDiameter)
+    frameBuffer.noStroke();
+    frameBuffer.fill(nodeColor);
+    frameBuffer.circle(nodes[i].x, nodes[i].y, nodeDiameter)
   }
 }
 

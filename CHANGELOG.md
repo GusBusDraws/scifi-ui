@@ -1,5 +1,8 @@
 # Change Log
 
+## 2026-12-02
+- Add static `drawBezierBorder()`
+
 ## 2026-12-01
 - Add parameters `addExtraConnectionsChance` and `extraConnectionsStart` to `make2DNetwork()`
 
