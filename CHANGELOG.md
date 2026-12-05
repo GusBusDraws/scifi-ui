@@ -4,6 +4,7 @@
 - Add `sketches/gbs-88x31.js`
 - Pass function parameters using object destructuring and save old versions in `scifi-ui-legacy.js`
 - Update `drawBezierBorder()` to handle variable `corners`
+- Rename `sketches/gbs-88x31.js` -> `sketches/gbs-88x31-network.js`
 
 ## 2026-12-02
 - Add static `drawBezierBorder()`
