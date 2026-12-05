@@ -13,12 +13,17 @@ let minMoveDiameter = 3;
 let maxMoveDiameter = 5;
 let minOffsetRGBDiameter = 0;
 let maxOffsetRGBDiameter = 1;
-let xMin, xMax, yMin, yMax;
+let xMin = w/2+3*margin;
+let xMax = w-3*margin;
+let yMin = 3*margin;
+let yMax = h-4*margin;
 let addExtraConnectionsChance = 0;
 let extraConnectionsStart = 2;
 let offsetRGB = false;
 let move = true;
 let debug = false;
+let saveAnimation = false;
+let animationName = "gbs-88x31-network.gif"
 
 
 function resetSketch() {
@@ -26,10 +31,6 @@ function resetSketch() {
   createCanvas(w, h);
   layer2d = createGraphics(w, h);
   frameRate(fps);
-  xMin = width/2;
-  xMax = width-3*margin;
-  yMin = 3*margin;
-  yMax = height-3*margin;
   [nodes, edges] = make2DNetwork(
     {
       "nNodes": nNodes,
@@ -43,26 +44,34 @@ function resetSketch() {
   )
   movementDirections = getMoveDirections(nNodes);
   movementDiameters = getMoveDiameters(nNodes, minMoveDiameter, maxMoveDiameter);
-  // saveGif("network-split-rgb-compact.gif", nSeconds);
 }
 
 function setup() {
   resetSketch();
+  if (saveAnimation) {
+    saveGif(animationName, nSeconds);
+  }
 }
 
 function draw() {
-  background(colors.console.bg_green);
+  background("#000");
 
   layer2d.clear();
-  drawBezierBorder(
-    {
-      "margin": margin,
-      "cornerRadius": margin,
-      "strokeColor": colors.console.md_green,
-      "layer": layer2d,
-      "debug": debug,
-    }
-  )
+  drawBezierBorder({
+    "corners" : [
+      [margin, margin],
+      [w-margin, margin],
+      [w-margin, h-(2*margin)],
+      [w/2+margin, h-(2*margin)],
+      [w/2-margin, h-(margin)],
+      [margin, h-margin],
+    ],
+    "margin": margin,
+    "cornerRadius": margin,
+    "strokeColor": colors.console.md_green,
+    "layer": layer2d,
+    "debug": debug,
+  })
   drawText(
     {
       "lines": ["Gus Bus", "Space"],
@@ -70,11 +79,21 @@ function draw() {
       "fontSize": 10,
       "fontColor": colors.console.hi_white,
       "x": 2*margin,
-      "y": 3*margin,
+      "y": 3*margin-1,
       "lineSize": 9,
       "centered": false,
     }
   )
+  drawText({
+    "lines": ["x x x x x x x"],
+    "font": "Roboto Mono",
+    "fontSize": 4,
+    "fontColor": colors.console.md_green,
+    "x": w/2+margin,
+    "y": h-margin,
+    "lineSize": 5,
+    "centered": false,
+  })
   nodes = moveNodesInLoop(
     {
       "nodes": nodes,
