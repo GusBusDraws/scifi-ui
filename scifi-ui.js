@@ -38,135 +38,155 @@ function drawBorder(
   }
 }
 
-function drawBezierBorder(
-  {
-    margin=25,
-    cornerRadius=25,
-    layer=layer2d,
-    strokeColor="#fff",
-    debug=false,
-  } = {}
-) {
-    layer.noFill();
-    let corners = [
-      [margin, margin],
-      [width/2-margin, margin],
-      [width/2+margin, 2*margin],
-      [width-margin, 2*margin],
-      [width-margin, height-margin],
-      [margin, height-margin],
-      [margin, margin],
-    ]
+function drawBezierBorder({
+  corners,
+  cornerRadius=25,
+  strokeColor="#fff",
+  layer=layer2d,
+  debug=false,
+}) {
+  if (!corners || corners.length < 3) {
+    throw new Error("At least three corners required.");
+  }
+
+  let n = corners.length;
+  let endpoints = [];
+  let handles = [];
+
+  for (let i = 0; i < n; i++) {
+    // Define previous, current, and next corners, wrapping to the beginning/end of the array where necessary
+    let prev = corners[(i - 1 + n) % n];
+    let curr = corners[i];
+    let next = corners[(i + 1) % n];
+
+    // Vectors pointing away from the current corner
+    let toPrev = [
+      prev[0] - curr[0],
+      prev[1] - curr[1],
+    ];
+
+    let toNext = [
+      next[0] - curr[0],
+      next[1] - curr[1],
+    ];
+
+    let prevLength = Math.hypot(...toPrev);
+    let nextLength = Math.hypot(...toNext);
+
+    if (prevLength === 0 || nextLength === 0) {
+      throw new Error("Adjacent corners cannot be identical.");
+    }
+
+    // Normalize the vectors
+    let prevDir = toPrev.map(v => v / prevLength);
+    let nextDir = toNext.map(v => v / nextLength);
+
+    // Calculate the interior angle
+    let dot = Math.max(-1, Math.min(
+      1,
+      prevDir[0] * nextDir[0] +
+      prevDir[1] * nextDir[1]
+    ));
+
+    let angle = Math.acos(dot);
+
+    // Distance from corner to Bézier endpoints
+    let tangentDistance = Math.min(
+      cornerRadius / Math.tan(angle / 2),
+      prevLength / 2,
+      nextLength / 2,
+    );
+
+    // Bezier endpoints
+    let entry = [
+      curr[0] + prevDir[0] * tangentDistance,
+      curr[1] + prevDir[1] * tangentDistance,
+    ];
+
+    let exit = [
+      curr[0] + nextDir[0] * tangentDistance,
+      curr[1] + nextDir[1] * tangentDistance,
+    ];
+
+    // Calculate the Bézier handle length
+    let handleLength = (
+      4 / 3 *
+      Math.tan((Math.PI - angle) / 4) *
+      tangentDistance
+    );
+
+    // Handles follow the incoming and outgoing edges
+    let entryHandle = [
+      entry[0] - prevDir[0] * handleLength,
+      entry[1] - prevDir[1] * handleLength,
+    ];
+
+    let exitHandle = [
+      exit[0] - nextDir[0] * handleLength,
+      exit[1] - nextDir[1] * handleLength,
+    ];
+
+    endpoints.push(entry, exit);
+    handles.push(entryHandle, exitHandle);
+  }
+
+  // Debug: original polygon
+  if (debug) {
     layer.strokeWeight(2);
     layer.stroke("#00f");
-    if (debug) {
-      for (let i=1; i<corners.length; i++) {
-        layer.line(
-          corners[i-1][0], corners[i-1][1],
-          corners[i][0], corners[i][1],
-        );
-      }
+
+    for (let i = 0; i < n; i++) {
+      let a = corners[i];
+      let b = corners[(i + 1) % n];
+
+      layer.line(a[0], a[1], b[0], b[1]);
+    }
+  }
+
+  // Debug: Bezier endpoints and handles
+  if (debug) {
+    layer.strokeWeight(5);
+    layer.stroke("#0f0");
+
+    for (let p of endpoints) {
+      layer.point(p[0], p[1]);
     }
 
-    let bezierEndpoints = [
-      // [margin, margin],
-      [margin, margin+cornerRadius],
-      [margin+cornerRadius, margin],
-      // [width/2-margin, margin],
-      [width/2-margin-cornerRadius, margin],
-      [width/2-margin+cornerRadius, margin+cornerRadius/2],
-      // [width/2+margin, 2*margin],
-      [width/2+margin-cornerRadius, 2*margin-cornerRadius/2],
-      [width/2+margin+cornerRadius, 2*margin],
-      // [width-margin, 2*margin],
-      [width-margin-cornerRadius, 2*margin],
-      [width-margin, 2*margin+cornerRadius],
-      // [width-margin, height-margin],
-      [width-margin, height-margin-cornerRadius],
-      [width-margin-cornerRadius, height-margin],
-      // [margin, height-margin],
-      [margin+cornerRadius, height-margin],
-      [margin, height-margin-cornerRadius],
-    ]
-    if (debug) {
-      layer.strokeWeight(5);
-      layer.stroke("#0f0");
-      for (let i=0; i<bezierEndpoints.length; i++) {
-        layer.point(
-          bezierEndpoints[i][0], bezierEndpoints[i][1],
-        );
-      }
-    }
+    layer.stroke("#f00");
 
-    let bezierHandles = [
-      // [margin, margin],
-      // [margin, margin+cornerRadius],
-      // [margin+cornerRadius, margin],
-      [margin, margin+cornerRadius/2],
-      [margin+cornerRadius/2, margin],
-      // [width/2-margin, margin],
-      // [width/2-margin-cornerRadius, margin],
-      // [width/2-margin+cornerRadius, margin+cornerRadius/2],
-      [width/2-margin-cornerRadius/2, margin],
-      [width/2-margin+cornerRadius/2, margin+cornerRadius/4],
-      // [width/2+margin, 2*margin],
-      // [width/2+margin-cornerRadius, 2*margin-cornerRadius/2],
-      // [width/2+margin+cornerRadius, 2*margin],
-      [width/2+margin-cornerRadius/2, 2*margin-cornerRadius/4],
-      [width/2+margin+cornerRadius/2, 2*margin],
-      // [width-margin, 2*margin],
-      // [width-margin-cornerRadius, 2*margin],
-      // [width-margin, 2*margin+cornerRadius],
-      [width-margin-cornerRadius/2, 2*margin],
-      [width-margin, 2*margin+cornerRadius/2],
-      // [width-margin, height-margin],
-      // [width-margin, height-margin-cornerRadius],
-      // [width-margin-cornerRadius, height-margin],
-      [width-margin, height-margin-cornerRadius/2],
-      [width-margin-cornerRadius/2, height-margin],
-      // [margin, height-margin],
-      // [margin+cornerRadius, height-margin],
-      // [margin, height-margin-cornerRadius],
-      [margin+cornerRadius/2, height-margin],
-      [margin, height-margin-cornerRadius/2],
-    ]
-    if (debug) {
-      layer.strokeWeight(5);
-      layer.stroke("#f00");
-      for (let i=0; i<bezierHandles.length; i++) {
-        layer.point(
-          bezierHandles[i][0], bezierHandles[i][1],
-        );
-      }
+    for (let p of handles) {
+      layer.point(p[0], p[1]);
     }
+  }
 
-    layer.strokeWeight(1);
-    if (debug) {
-      layer.stroke("#fff");
-    } else {
-      layer.stroke(strokeColor);
-    }
-    for (let i=0; i<bezierEndpoints.length; i+=2) {
-      layer.bezier(
-        bezierEndpoints[i][0], bezierEndpoints[i][1],
-        bezierHandles[i][0], bezierHandles[i][1],
-        bezierHandles[i+1][0], bezierHandles[i+1][1],
-        bezierEndpoints[i+1][0], bezierEndpoints[i+1][1],
-      );
-    }
-    for (let i=1; i<bezierEndpoints.length; i+=2) {
-      if (i<(bezierEndpoints.length-1)) {
-        layer.line(
-          bezierEndpoints[i][0], bezierEndpoints[i][1],
-          bezierEndpoints[i+1][0], bezierEndpoints[i+1][1],
-        );
-      } else {
-        layer.line(
-          bezierEndpoints[i][0], bezierEndpoints[i][1],
-          bezierEndpoints[0][0], bezierEndpoints[0][1],
-        );
-      }
-    }
+  // Draw rounded border
+  layer.noFill();
+  layer.strokeWeight(1);
+  layer.stroke(debug ? "#fff" : strokeColor);
+
+  for (let i = 0; i < n; i++) {
+    let j = (i + 1) % n;
+
+    let entry = endpoints[i * 2];
+    let exit = endpoints[i * 2 + 1];
+
+    let entryHandle = handles[i * 2];
+    let exitHandle = handles[i * 2 + 1];
+
+    layer.bezier(
+      entry[0], entry[1],
+      entryHandle[0], entryHandle[1],
+      exitHandle[0], exitHandle[1],
+      exit[0], exit[1],
+    );
+
+    let nextEntry = endpoints[j * 2];
+
+    layer.line(
+      exit[0], exit[1],
+      nextEntry[0], nextEntry[1],
+    );
+  }
 }
 
 function drawText({

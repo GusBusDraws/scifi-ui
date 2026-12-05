@@ -1,3 +1,5 @@
+let w = 600;
+let h = 800;
 let fps = 30;
 let nSeconds = 5;
 let margin = 25;
@@ -11,22 +13,21 @@ let minMoveDiameter = 30;
 let maxMoveDiameter = 50;
 let minOffsetRGBDiameter = 0;
 let maxOffsetRGBDiameter = 5;
-let xMin, xMax, yMin, yMax;
+let xMin = 3*margin;
+let xMax = w-3*margin;
+let yMin = 3*margin;
+let yMax = h-3*margin;
 let addExtraConnectionsChance = 0.25;
 let extraConnectionsStart = 5;
-let offsetRGB = false;
+let offsetRGB = true;
 let move = true;
 let debug = false;
 
 
 function resetSketch() {
   frameCount = 1;
-  createCanvas(600, 800);
+  createCanvas(w, h);
   frameRate(fps);
-  xMin = 2*margin;
-  xMax = width-2*margin;
-  yMin = 3*margin;
-  yMax = height-2*margin;
   [nodes, edges] = make2DNetwork(
     {
       "nNodes": nNodes,
@@ -57,52 +58,54 @@ function setup() {
   resetSketch();
 }
 
-function drawLayer(
-  {
-    nodes,
-    offsetDiameters,
-    offsetDirections,
-    layer,
-    moveNodes=true,
-    offsetRGBNodes=true,
-  } = {}
-) {
+function drawLayer({
+  nodes,
+  offsetDiameters,
+  offsetDirections,
+  layer,
+  moveNodes=true,
+  offsetRGBNodes=true,
+}) {
   layer.clear();
-  drawBezierBorder(
-    {
-      "margin": margin,
-      "cornerRadius": margin/2,
-      "layer": layer,
-      "debug": debug,
-    }
-  )
+  drawBezierBorder({
+    "corners" : [
+      [margin, margin],
+      [w/2-margin, (margin)],
+      [w/2+margin, (2*margin)],
+      [w-margin, 2*margin],
+      [w-margin, h-(margin)],
+      [2*margin, h-margin],
+      [2*margin, 0.66*h+margin],
+      [margin, 0.66*h-margin],
+    ],
+    "margin": margin,
+    "cornerRadius": margin,
+    "layer": layer,
+    "debug": debug,
+  })
   // Offset color channels of the nodes
   if (offsetRGBNodes){
-    nodes = moveNodesInLoop(
-      {
-        "nodes": nodes,
-        "nSeconds": nSeconds,
-        "moveDiameters": offsetDiameters,
-        "moveDirections": offsetDirections,
-        "xMin": xMin,
-        "xMax": xMax,
-        "yMin": yMin,
-        "yMax": yMax,
-        "clipOutOfBounds": false,
-      }
-    )
-  }
-  draw2DNetwork(
-    {
+    nodes = moveNodesInLoop({
       "nodes": nodes,
-      "edges": edges,
-      "nodeDiameter": nodeDiameter,
-      "edgeWidth": edgeWidth,
-      "nodeColor": "#fff",
-      "edgeColor": "#fff",
-      "frameBuffer": layer,
-    }
-  )
+      "nSeconds": nSeconds,
+      "moveDiameters": offsetDiameters,
+      "moveDirections": offsetDirections,
+      "xMin": xMin,
+      "xMax": xMax,
+      "yMin": yMin,
+      "yMax": yMax,
+      "clipOutOfBounds": false,
+    })
+  }
+  draw2DNetwork({
+    "nodes": nodes,
+    "edges": edges,
+    "nodeDiameter": nodeDiameter,
+    "edgeWidth": edgeWidth,
+    "nodeColor": "#fff",
+    "edgeColor": "#fff",
+    "frameBuffer": layer,
+  })
 }
 
 function draw() {
@@ -110,31 +113,27 @@ function draw() {
 
   // Move nodes together
   if (moveNodes){
-    nodes = moveNodesInLoop(
-      {
-        "nodes": nodes,
-        "nSeconds": nSeconds,
-        "moveDiameters": movementDiameters,
-        "moveDirections": movementDirections,
-        "xMin": xMin,
-        "xMax": xMax,
-        "yMin": yMin,
-        "yMax": yMax,
-        "clipOutOfBounds": false,
-      }
-    )
+    nodes = moveNodesInLoop({
+      "nodes": nodes,
+      "nSeconds": nSeconds,
+      "moveDiameters": movementDiameters,
+      "moveDirections": movementDirections,
+      "xMin": xMin,
+      "xMax": xMax,
+      "yMin": yMin,
+      "yMax": yMax,
+      "clipOutOfBounds": false,
+    })
   }
   for (let i=0; i<3; i++) {
-    drawLayer(
-      {
-        "nodes": nodes,
-        "offsetDiameters": offsetRGBDiametersArr[i],
-        "offsetDirections": offsetRGBDirectionsArr[i],
-        "layer": layers[i],
-        "offsetRGBNodes": offsetRGB,
-        "moveNodes": move,
-      }
-    );
+    drawLayer({
+      "nodes": nodes,
+      "offsetDiameters": offsetRGBDiametersArr[i],
+      "offsetDirections": offsetRGBDirectionsArr[i],
+      "layer": layers[i],
+      "offsetRGBNodes": offsetRGB,
+      "moveNodes": move,
+    });
     layers[i].loadPixels()
   }
 

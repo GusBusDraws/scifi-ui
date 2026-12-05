@@ -3,6 +3,7 @@
 ## 2026-12-04
 - Add `sketches/gbs-88x31.js`
 - Pass function parameters using object destructuring and save old versions in `scifi-ui-legacy.js`
+- Update `drawBezierBorder()` to handle variable `corners`
 
 ## 2026-12-02
 - Add static `drawBezierBorder()`
