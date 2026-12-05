@@ -12,8 +12,15 @@ let colors = {
 }
 
 function drawBorder(
-  x, y, w, h, cornerRadius, borderColor=colors.console.hi_green,
-  objectName="border"
+  {
+    x,
+    y,
+    w,
+    h,
+    cornerRadius,
+    borderColor=colors.console.hi_green,
+    objectName="border",
+  }
 ) {
   layer2d.noFill();
   layer2d.stroke(borderColor);
@@ -134,7 +141,11 @@ function drawBezierBorder(
     }
 
     layer.strokeWeight(1);
-    layer.stroke("#fff");
+    if (debug) {
+      layer.stroke("#fff");
+    } else {
+      layer.stroke(strokeColor);
+    }
     for (let i=0; i<bezierEndpoints.length; i+=2) {
       layer.bezier(
         bezierEndpoints[i][0], bezierEndpoints[i][1],
@@ -158,7 +169,7 @@ function drawBezierBorder(
     }
 }
 
-function drawText(
+function drawText({
   lines,
   font,
   fontSize,
@@ -167,7 +178,7 @@ function drawText(
   y,
   lineSize,
   centered=true,
-) {
+}) {
   layer2d.textFont(font);
   layer2d.noStroke();
   layer2d.fill(fontColor);
@@ -182,7 +193,7 @@ function drawText(
   }
 }
 
-function typeText(
+function typeText({
   textString,
   typingDuration,
   startPauseDuration,
@@ -197,7 +208,7 @@ function typeText(
   cursorBlinkDuration=1,
   startCursorBlink=true,
   endCursorBlink=true,
-) {
+}) {
   let cycleFrameCount = fps * (
     startPauseDuration + typingDuration + endPauseDuration
   );
@@ -246,7 +257,7 @@ function typeText(
   )
 }
 
-function typeMultipleLines(
+function typeMultipleLines({
   textLines,
   secondsPerLine,
   typingSpeed,
@@ -258,7 +269,7 @@ function typeMultipleLines(
   y,
   lineSize,
   centered=false,
-) {
+}) {
   for (let i=0; i<textLines.length; i++) {
     let textIndex = Math.floor(
       (frameCount-1) % (fps * duration) /
@@ -323,7 +334,7 @@ function getNextLowestUnusedIndex(nodes, edges, i, startN) {
   return getNextLowestUnusedIndex(nodes, edges, i, startN+1)
 }
 
-function make2DNetwork(
+function make2DNetwork({
   nNodes,
   xMin,
   xMax,
@@ -331,7 +342,7 @@ function make2DNetwork(
   yMax,
   addExtraConnectionsChance=0,
   extraConnectionsStart=2,
-) {
+}) {
   let nodes = [];
   let edges = [];
   let distances = {};
@@ -361,7 +372,6 @@ function make2DNetwork(
     // Find the next lowest min distance that's not currently an edge, starting
     // with n=1 to exclude the -1 placeholder
     let nextMinIndex = getNextLowestUnusedIndex(nodes, edges, i, 1)
-    console.log(edges.includes([nextMinIndex, i]))
     edges.push([i, nextMinIndex])
     if (random(1) < addExtraConnectionsChance) {
       nextMinIndex = getNextLowestUnusedIndex(
@@ -373,7 +383,7 @@ function make2DNetwork(
   return [nodes, edges]
 }
 
-function moveNodes(
+function moveNodes({
   nodes,
   xMin,
   xMax,
@@ -382,7 +392,7 @@ function moveNodes(
   moveRange=1,
   chanceDirChange=0.1,
   dirChangeRange=PI/12,
-) {
+}) {
   for (let node of nodes) {
     if (random(1) < chanceDirChange) {
       node.angle += random(-1*dirChangeRange, dirChangeRange)
@@ -408,10 +418,10 @@ function moveNodes(
   return nodes
 }
 
-function getMoveDiameters(nNodes, minDiamter, maxDiameter) {
+function getMoveDiameters(nNodes, minDiameter, maxDiameter) {
   let moveDiameters = []
   for (let i=0; i<nNodes; i++) {
-    moveDiameters.push(random(minDiamter, maxDiameter))
+    moveDiameters.push(random(minDiameter, maxDiameter))
   }
   return moveDiameters
 }
@@ -424,7 +434,7 @@ function getMoveDirections(nNodes) {
   return moveDirections
 }
 
-function moveNodesInLoop(
+function moveNodesInLoop({
   nodes,
   nSeconds,
   moveDiameters,
@@ -434,7 +444,7 @@ function moveNodesInLoop(
   yMin,
   yMax,
   clipOutOfBounds=false,
-) {
+}) {
   let angle = ((frameCount-1) % (fps * nSeconds)) / (fps * nSeconds) * 2*PI
   for (let i=0; i<nodes.length; i++) {
     let node = nodes[i];
@@ -458,7 +468,7 @@ function moveNodesInLoop(
   return nodes
 }
 
-function draw2DNetwork(
+function draw2DNetwork({
   nodes,
   edges,
   nodeDiameter,
@@ -466,7 +476,7 @@ function draw2DNetwork(
   nodeColor,
   edgeColor,
   frameBuffer=layer2d,
-) {
+}) {
   frameBuffer.noFill();
   frameBuffer.strokeWeight(edgeWidth);
   frameBuffer.stroke(edgeColor);
@@ -483,7 +493,12 @@ function draw2DNetwork(
   }
 }
 
-function drawScrollingBanner(banner, y, nStates, characterColor) {
+function drawScrollingBanner({
+  banner,
+  y,
+  nStates,
+  characterColor,
+}) {
   if (frameCount == 1){
     console.log(characterColor)
   }
@@ -503,7 +518,7 @@ function drawScrollingBanner(banner, y, nStates, characterColor) {
   layer2d.text(banner, width/2, y)
 }
 
-function drawGrid(
+function drawGrid({
   xMin,
   xMax,
   yMin,
@@ -512,7 +527,7 @@ function drawGrid(
   ny,
   gridColor=colors.console.lo_green,
   objectName="grid",
-) {
+}) {
   let xSpacing = (xMax - xMin) / (nx);
   let ySpacing = (yMax - yMin) / (ny);
 
@@ -542,7 +557,7 @@ function drawGrid(
   }
 }
 
-function drawTiles(
+function drawTiles({
   grid,
   xMin,
   xMax,
@@ -556,7 +571,7 @@ function drawTiles(
   offColor=colors.console.bg_green,
   strokeColor=colors.console.lo_green,
   objectName="tiles",
-) {
+}) {
   let xSpacing = (xMax - xMin) / (nx);
   let ySpacing = (yMax - yMin) / (ny);
 
@@ -588,12 +603,12 @@ function drawTiles(
   }
 }
 
-function drawPoint(
+function drawPoint({
   x,
   y,
   pointDiameter=5,
   pointColor=colors.console.hi_green,
-) {
+}) {
   layer2d.noStroke();
   layer2d.fill(pointColor);
   layer2d.circle(x, y, pointDiameter);
@@ -655,10 +670,10 @@ function setupLoopedRandomWalker(
   return [grid, cells]
 }
 
-function growRandomWalker(
+function growRandomWalker({
   grid,
   cells,
-) {
+}) {
   let [x, y] = cells[cells.length - 1];
   let allSteps = [
     {dx:  1, dy:  0},
@@ -692,14 +707,14 @@ function growRandomWalker(
   return [grid, cells];
 }
 
-function drawRandomWalker(
+function drawRandomWalker({
   grid,
   cells,
   xMin,
   yMin,
   xSpacing,
   ySpacing,
-) {
+}) {
   let xOffset = xMin + xSpacing/2;
   let yOffset = yMin + ySpacing/2;
   drawPoint(xOffset + xSpacing*cells[0][0], yOffset + ySpacing*cells[0][1]);
@@ -719,7 +734,7 @@ function drawRandomWalker(
   }
 }
 
-function incrementallyDrawRandomWalker(
+function incrementallyDrawRandomWalker({
   secondsPassed,
   grid,
   cells,
@@ -727,7 +742,7 @@ function incrementallyDrawRandomWalker(
   yMin,
   xSpacing,
   ySpacing,
-) {
+}) {
   let rwStartIndex = 0;
   let rwEndIndex = rwCells.length - 1;
   if (secondsPassed < nSeconds/2) {
@@ -753,9 +768,15 @@ function incrementallyDrawRandomWalker(
   )
 }
 
-function drawWaveform(
-  xMin, xMax, yMin, yMax, nWaves, nCycles, waveColor=colors.console.hi_green
-) {
+function drawWaveform({
+  xMin,
+  xMax,
+  yMin,
+  yMax,
+  nWaves,
+  nCycles,
+  waveColor=colors.console.hi_green
+}) {
   let a = (yMax - yMin) / 2;
   let w = 2*PI * nWaves / (xMax-xMin);
   let phase = 2*PI * nCycles * (frameCount - 1) / (fps * nSeconds);
@@ -819,7 +840,15 @@ function drawProgressBar() {
   }
 }
 
-function drawVerticalProgressBar(xMin, xMax, yMin, yMax, nRects, spacing, directionSign=1) {
+function drawVerticalProgressBar({
+  xMin,
+  xMax,
+  yMin,
+  yMax,
+  nRects,
+  spacing,
+  directionSign=1,
+}) {
   let reverseOffset = 0;
   if (directionSign == -1) {
     reverseOffset = -1*(yMax - yMin)
@@ -847,51 +876,52 @@ function drawVerticalProgressBar(xMin, xMax, yMin, yMax, nRects, spacing, direct
  // 3D Functions //
 //////////////////
 
-function drawSphere(
+function drawSphere({
   xTranslate=0,
   yTranslate=0,
   zTranslate=0,
   xAngle=-Pi/2,
   yAngle="spin",
   zAngle=-Pi/2,
-) {
-  layer3d.clear()
-  layer3d.push()
+  layer=layer3d,
+} = {}) {
+  layer.clear()
+  layer.push()
   // Rotate the sphere down a bit, same rotation every time
-  layer3d.rotateX(xAngle);
-  layer3d.translate(
+  layer.rotateX(xAngle);
+  layer.translate(
     xTranslate,
     yTranslate,
     zTranslate,
   );
-  layer3d.rotateZ(zAngle);
+  layer.rotateZ(zAngle);
   // Rotate the sphere by an amount that increases with every frame
   if (yAngle == "spin") {
-    layer3d.rotateY(
+    layer.rotateY(
       (frameCount-1) * (-PI/2)/(fps*nSeconds)
     );
   } else {
-    layer3d.rotateY(yAngle);
+    layer.rotateY(yAngle);
   }
   // Make the shape hollow/wireframe
-  layer3d.noFill();
-  layer3d.stroke(colors.console.hi_green);
-  layer3d.strokeWeight(2);
+  layer.noFill();
+  layer.stroke(colors.console.hi_green);
+  layer.strokeWeight(2);
   // Draw a sphere
-  layer3d.sphere(250, 16, 8);
-  layer3d.pop()
+  layer.sphere(250, 16, 8);
+  layer.pop()
 }
 
   ///////////////////////
  // Utility Functions //
 ///////////////////////
 
-function getBlinkColor(
+function getBlinkColor({
   onColor=colors.console.hi_green,
   offColor=colors.console.lo_green,
   onDuration=0.5,
   offDuration=0.5,
-) {
+} = {}) {
   let blinkColor = offColor;
   let cycleFrameCount = fps * (onDuration + offDuration);
   let framePosition = (frameCount-1) % cycleFrameCount;

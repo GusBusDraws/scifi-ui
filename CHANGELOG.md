@@ -1,5 +1,9 @@
 # Change Log
 
+## 2026-12-04
+- Add `sketches/gbs-88x31.js`
+- Pass function parameters using object destructuring and save old versions in `scifi-ui-legacy.js`
+
 ## 2026-12-02
 - Add static `drawBezierBorder()`
 
