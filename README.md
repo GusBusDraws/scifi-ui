@@ -21,7 +21,7 @@ A library of [p5.js](https://p5js.org) functions for generating scifi-looking mi
 ![A looping random walker](graphics/prototype-random-walker.gif)
 
 ### gbs-88x31-network.js
-![An 88x31 button for GusBus.Space](graphics/gbs-88x31-network.gif0)
+![An 88x31 button for GusBus.Space](graphics/gbs-88x31-network.gif)
 
 ## Installation for development
 This project uses the p5 + VS Code setup as
