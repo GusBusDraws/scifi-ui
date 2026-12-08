@@ -20,7 +20,7 @@ let yMax = h-3*margin;
 let addExtraConnectionsChance = 0.25;
 let extraConnectionsStart = 5;
 let offsetRGB = true;
-let move = true;
+let moveTogether = true;
 let debug = false;
 
 
@@ -42,6 +42,11 @@ function resetSketch() {
   movementDirections = getMoveDirections(nNodes);
   movementDiameters = getMoveDiameters(nNodes, minMoveDiameter, maxMoveDiameter);
   layers = []
+  nodesArr = [
+    [...nodes],
+    [...nodes],
+    [...nodes],
+  ]
   offsetRGBDirectionsArr = []
   offsetRGBDiametersArr = []
   for (let i=0; i<3; i++) {
@@ -58,82 +63,64 @@ function setup() {
   resetSketch();
 }
 
-function drawLayer({
-  nodes,
-  offsetDiameters,
-  offsetDirections,
-  layer,
-  moveNodes=true,
-  offsetRGBNodes=true,
-}) {
-  layer.clear();
-  drawBezierBorder({
-    "corners" : [
-      [margin, margin],
-      [w/2-margin, (margin)],
-      [w/2+margin, (2*margin)],
-      [w-margin, 2*margin],
-      [w-margin, h-(margin)],
-      [2*margin, h-margin],
-      [2*margin, 0.66*h+margin],
-      [margin, 0.66*h-margin],
-    ],
-    "margin": margin,
-    "cornerRadius": margin,
-    "layer": layer,
-    "debug": debug,
-  })
-  // Offset color channels of the nodes
-  if (offsetRGBNodes){
-    nodes = moveNodesInLoop({
-      "nodes": nodes,
-      "nSeconds": nSeconds,
-      "moveDiameters": offsetDiameters,
-      "moveDirections": offsetDirections,
-      "xMin": xMin,
-      "xMax": xMax,
-      "yMin": yMin,
-      "yMax": yMax,
-      "clipOutOfBounds": false,
-    })
-  }
-  draw2DNetwork({
-    "nodes": nodes,
-    "edges": edges,
-    "nodeDiameter": nodeDiameter,
-    "edgeWidth": edgeWidth,
-    "nodeColor": "#fff",
-    "edgeColor": "#fff",
-    "frameBuffer": layer,
-  })
-}
-
 function draw() {
   background(colors.console.bg_green);
 
-  // Move nodes together
-  if (moveNodes){
-    nodes = moveNodesInLoop({
-      "nodes": nodes,
-      "nSeconds": nSeconds,
-      "moveDiameters": movementDiameters,
-      "moveDirections": movementDirections,
-      "xMin": xMin,
-      "xMax": xMax,
-      "yMin": yMin,
-      "yMax": yMax,
-      "clipOutOfBounds": false,
-    })
-  }
   for (let i=0; i<3; i++) {
-    drawLayer({
-      "nodes": nodes,
-      "offsetDiameters": offsetRGBDiametersArr[i],
-      "offsetDirections": offsetRGBDirectionsArr[i],
+    layers[i].clear();
+    drawBezierBorder({
+      "corners" : [
+        [margin, margin],
+        [w/2-margin, (margin)],
+        [w/2+margin, (2*margin)],
+        [w-margin, 2*margin],
+        [w-margin, h-(margin)],
+        [2*margin, h-margin],
+        [2*margin, 0.66*h+margin],
+        [margin, 0.66*h-margin],
+      ],
+      "margin": margin,
+      "cornerRadius": margin,
       "layer": layers[i],
-      "offsetRGBNodes": offsetRGB,
-      "moveNodes": move,
-    });
+      "debug": debug,
+    })
+    // Offset color channels of the nodes
+    if (offsetRGB){
+      nodesArr[i] = moveNodesInLoop({
+        "nodes": nodesArr[i],
+        "nSeconds": nSeconds,
+        "moveDiameters": offsetRGBDiametersArr[i],
+        "moveDirections": offsetRGBDirectionsArr[i],
+        "xMin": xMin,
+        "xMax": xMax,
+        "yMin": yMin,
+        "yMax": yMax,
+        "clipOutOfBounds": false,
+      })
+    }
+    // Move nodes together
+    if (moveTogether){
+      nodesArr[i] = moveNodesInLoop({
+        "nodes": nodesArr[i],
+        "nSeconds": nSeconds,
+        "moveDiameters": movementDiameters,
+        "moveDirections": movementDirections,
+        "xMin": xMin,
+        "xMax": xMax,
+        "yMin": yMin,
+        "yMax": yMax,
+        "clipOutOfBounds": false,
+      })
+    }
+    draw2DNetwork({
+      "nodes": nodesArr[i],
+      "edges": edges,
+      "nodeDiameter": nodeDiameter,
+      "edgeWidth": edgeWidth,
+      "nodeColor": "#fff",
+      "edgeColor": "#fff",
+      "frameBuffer": layers[i],
+    })
     layers[i].loadPixels()
   }
 
