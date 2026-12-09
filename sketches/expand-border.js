@@ -1,5 +1,5 @@
 // Sketch
-let saveAnimation = true;
+let saveAnimation = false;
 let gifName = "expand-border-wip.gif"
 let debug = false;
 let resetAfterLoop = !saveAnimation;
@@ -91,18 +91,21 @@ function draw() {
   let endContractH = fps*9.25
   let endContractV = fps*9.50
   let endLoop      = fps*nSeconds // 10 s
-  // Text
-  let endTextFlickerOn = endExpandV + fps*0.5
-  let endTextOn  = endTextFlickerOn + fps*6.5
-  let endTextFlickerOff = endTextOn + fps*0.5
+  // Comps
+  let endCompsFlickerOn  = endExpandV + fps*0.5
+  let endTyping   = endCompsFlickerOn + fps*3.5
+  let endCompsOn          = endTyping + fps*3.0
+  let endCompsFlickerOff = endCompsOn + fps*0.5
   // Nodes
-  let endNodesPreDelay    = endTextFlickerOn + fps*0.0
+  let endNodesPreDelay    = endCompsFlickerOn + fps*0.0
   let endNodesPopulate    = endNodesPreDelay + fps*1.0
   let endNodesOn          = endNodesPopulate + fps*5.0
   let endNodesFlickerOff        = endNodesOn + fps*0.5
   let endNodesPostDelay = endNodesFlickerOff + fps*2.5
   // Variable starting values
-  let CompsAreVisible = false
+  let compsAreVisible = false
+  let textIsTyping = false;
+  let textIsBlinking = false;
   let node_i = null;
   edgesAreMoving = false;
   edgesAreVisible = false;
@@ -147,21 +150,34 @@ function draw() {
 
     // Flicker text
     //------------------------------------------------------------------------//
-    if (framesPassed < endTextFlickerOn){
+    if (framesPassed < endCompsFlickerOn){
+      textIsBlinking = false
+      textIsTyping = false
       if (framesPassed % 2 == 0){
-        CompsAreVisible = true
+        compsAreVisible = true
       }
-    } else if (framesPassed < endTextOn){
-      CompsAreVisible = true
-    } else if (framesPassed < endTextFlickerOff){
+    } else if (framesPassed < endTyping){
+      compsAreVisible = true
+      // Start typing text in Comp 1
+      textIsTyping = true
+    } else if (framesPassed < endCompsOn){
+      textIsBlinking = true
+      compsAreVisible = true
+      // Stop typing text in Comp 1
+      textIsTyping = false
+    } else if (framesPassed < endCompsFlickerOff){
+      textIsBlinking = false
+      compsAreVisible = true
       if (framesPassed % 2 == 0){
-        CompsAreVisible = true
+        compsAreVisible = false
       }
+    } else {
+      compsAreVisible = false
     }
 
     // Flicker nodes
     //------------------------------------------------------------------------//
-    if (framesPassed < endTextFlickerOn) {
+    if (framesPassed < endCompsFlickerOn) {
       // Nodes not visible
       edgesAreMoving = false;
       edgesAreVisible = false;
@@ -252,7 +268,7 @@ function draw() {
 
   // Comps
   //--------------------------------------------------------------------------//
-  if (CompsAreVisible){
+  if (compsAreVisible){
     drawText({
       "lines": [
         "f: "+framesPassed,
@@ -281,17 +297,45 @@ function draw() {
       "layer": layer2d,
       "debug": debug,
     })
-    drawText({
-      "lines": [
-        "framesPassed: "+framesPassed,
-        "secondsPassed: "+secondsPassed,
-        "hBorder: "+hBorder,
-        "wBorder: "+wBorder,
-      ],
-      "x": xMinComp1 + 10,
-      "y": yMinComp1 + 20,
-      "centered": false,
-    })
+    if (textIsTyping){
+      typeMultipleLines({
+        "textLines": [
+          "Collecting data...",
+          "Analyzing structure...",
+        ],
+        "x": xMinComp1 + 10,
+        "y": yMinComp1 + 20,
+        "charactersPerFrame": 1,
+        "nFrames": endTyping - endCompsFlickerOn,
+        "nFramesEndPause": 30,
+        "frameOffset": -(endCompsFlickerOn),
+        "font": "Roboto Mono",
+        "fontSize": 20,
+        "fontColor": colors.console.md_green,
+        "lineSize": 25,
+        "centered": false,
+      });
+    }
+
+    if (textIsBlinking){
+      let blinkColor = getBlinkColor({
+        "onColor": colors.console.md_orange,
+        "offColor": colors.console.hi_orange,
+        "onDuration": 0.5,
+        "offDuration": 0.5,
+      })
+      drawText({
+        "lines": [
+          "NEUTRALIZATION",
+          "RECOMMENDED",
+        ],
+        "x": xMinComp1 + (xMaxComp1 - xMinComp1)/2,
+        "y": xMinComp1 + (yMaxComp1 - yMinComp1)/2 - 15,
+        "fontColor": blinkColor,
+        "fontSize": 30,
+        "lineSize": 35,
+      });
+    }
 
     // Comp 2
     drawBezierBorder({
@@ -321,7 +365,7 @@ function draw() {
       "x": nodes[i].startX + movementDiameters[i] * cos(nodes[i].angle),
       "y": nodes[i].startY + movementDiameters[i] * sin(nodes[i].angle),
         "pointDiameter": nodeDiameter,
-        "pointColor": "#fff",
+        "pointColor": colors.console.hi_orange,
       })
     }
   }
@@ -345,8 +389,8 @@ function draw() {
       "edges": edges,
       "nodeDiameter": nodeDiameter,
       "edgeWidth": edgeWidth,
-      "nodeColor": "#fff",
-      "edgeColor": "#fff",
+      "nodeColor": colors.console.hi_orange,
+      "edgeColor": colors.console.md_orange,
       "frameBuffer": layer2d,
     })
   }
