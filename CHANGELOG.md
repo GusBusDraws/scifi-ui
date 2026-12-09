@@ -3,6 +3,7 @@
 ## 2026-12-08
 - Add frameOffset parameter for `moveNodesInLoop()`
 - Add default values for most of the `typeText()` parameters
+- Add `sketches/expand-border.js`
 
 ## 2026-12-04
 - Add `sketches/gbs-88x31.js`
