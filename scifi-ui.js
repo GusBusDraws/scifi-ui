@@ -4,10 +4,13 @@
 let colors = {
   "console": {
     "bg_green": "#010703",
+    "lo_green": "#0E361B",
     "md_green": "#23783F",
     "hi_green": "#4BF37C",
     "hi_white": "#C6E6CF",
-    "lo_green": "#0E361B",
+    "lo_orange": "#181009",
+    "md_orange": "#583f21",
+    "hi_orange": "#ef903e",
   }
 }
 
@@ -218,48 +221,47 @@ function drawText({
 
 function typeText({
   textString,
-  typingDuration,
-  startPauseDuration,
-  endPauseDuration,
+  x,
+  y,
+  nFramesTyping,
+  nFramesStartPause,
+  nFramesEndPause,
+  frameOffset=0,
   font,
   fontSize,
   fontColor,
-  x,
-  y,
   lineSize,
   centered=false,
-  cursorBlinkDuration=1,
+  nFramesCursorBlink=1,
   startCursorBlink=true,
   endCursorBlink=true,
 }) {
-  let cycleFrameCount = fps * (
-    startPauseDuration + typingDuration + endPauseDuration
-  );
-  let framePosition = (frameCount-1) % cycleFrameCount;
+  let cycleFrameCount = nFramesStartPause + nFramesTyping + nFramesEndPause;
+  let framePosition = (frameOffset+frameCount-1) % cycleFrameCount;
   let textToType = "";
-  if (framePosition < fps * startPauseDuration) {
+  if (framePosition < nFramesStartPause) {
     if (
       startCursorBlink == true &&
-      Math.floor((frameCount-1) % (fps * cursorBlinkDuration)) /
-      (fps * cursorBlinkDuration / 2) < 1
+      Math.floor((frameCount-1) % (nFramesCursorBlink)) /
+      (nFramesCursorBlink / 2) < 1
     ) {
       textToType = "█"
     } else {
       textToType = ""
     }
   } else if (
-    framePosition < fps * ( startPauseDuration + typingDuration)
+    framePosition < (nFramesStartPause + nFramesTyping)
   ) {
     let textIndex = Math.floor(
-      (framePosition  - fps * startPauseDuration) /
-      (fps * typingDuration / (textString.length + 1))
+      (framePosition  - nFramesStartPause) /
+      (nFramesTyping / (textString.length + 1))
     )
     textToType = textString.slice(0, textIndex) + "█"
   } else {
     if (
       endCursorBlink == true &&
-      Math.floor((frameCount-1) % (fps * cursorBlinkDuration)) /
-      (fps * cursorBlinkDuration / 2) < 1
+      Math.floor((frameCount-1) % (nFramesCursorBlink)) /
+      (nFramesCursorBlink / 2) < 1
     ) {
       textToType = textString + "█"
     }
@@ -268,65 +270,67 @@ function typeText({
     }
   }
 
-  drawText(
-    lines=[textToType],
-    font=font,
-    fontSize=fontSize,
-    fontColor=fontColor,
-    x=x,
-    y=y,
-    lineSize=lineSize,
-    centered=centered,
-  )
+  drawText({
+    "lines": [textToType],
+    "x": x,
+    "y": y,
+    "font": font,
+    "fontSize": fontSize,
+    "fontColor": fontColor,
+    "lineSize": lineSize,
+    "centered": centered,
+  })
 }
 
 function typeMultipleLines({
   textLines,
-  secondsPerLine,
-  typingSpeed,
-  duration,
-  font,
-  fontSize,
-  fontColor,
   x,
   y,
-  lineSize,
+  nFrames,
+  charactersPerFrame,
+  nFramesEndPause,
+  frameOffset=0,
+  font="Roboto Mono",
+  fontColor=colors.console.hi_green,
+  fontSize=20,
+  lineSize=25,
   centered=false,
 }) {
   for (let i=0; i<textLines.length; i++) {
     let textIndex = Math.floor(
-      (frameCount-1) % (fps * duration) /
-      (fps * duration / textLines.length)
+      (frameOffset+frameCount-1) % (nFrames) /
+      (nFrames / textLines.length)
     )
     let textString = textLines[i];
     let nLines = textLines.length;
-    let endSeconds = 0.5;
+    let nFramesPerLine = nFrames/nLines
     for (let j=0; j<=textIndex; j++) {
       if (j < textIndex) {
-        drawText(
-          [textLines[j]],
-          font,
-          fontSize,
-          fontColor,
-          x,
-          y+j*lineSize,
-          lineSize,
-          centered,
-        );
+        drawText({
+          "lines": [textLines[j]],
+          "x": x,
+          "y": y+j*lineSize,
+          "font": font,
+          "fontSize": fontSize,
+          "fontColor": fontColor,
+          "lineSize": lineSize,
+          "centered": centered,
+        });
       } else {
-        typeText(
-          textLines[j],
-          textLines[j].length/typingSpeed,
-          secondsPerLine - textLines[j].length/typingSpeed - endSeconds,
-          endSeconds,
-          font,
-          fontSize,
-          fontColor,
-          x,
-          y+j*lineSize,
-          lineSize,
-          centered,
-        );
+        typeText({
+          "textString": textLines[j],
+          "x": x,
+          "y": y+j*lineSize,
+          "nFramesTyping": textLines[j].length/charactersPerFrame,
+          "nFramesStartPause": nFramesPerLine - textLines[j].length/charactersPerFrame - nFramesEndPause,
+          "nFramesEndPause": nFramesEndPause,
+          "frameOffset": frameOffset,
+          "font": font,
+          "fontSize": fontSize,
+          "fontColor": fontColor,
+          "lineSize": lineSize,
+          "centered": centered,
+        });
       }
     }
   }

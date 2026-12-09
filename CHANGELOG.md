@@ -2,6 +2,7 @@
 
 ## 2026-12-09
 - Add `borderWidth` as parameter to `drawBorder()`
+- Replace second durations in text typing functions with number of frames
 
 ## 2026-12-08
 - Add frameOffset parameter for `moveNodesInLoop()`
