@@ -13,11 +13,11 @@ let colors = {
 
 function drawBorder(
   {
-    x,
-    y,
-    w,
-    h,
-    cornerRadius,
+    xMin,
+    xMax,
+    yMin,
+    yMax,
+    cornerRadius=undefined,
     borderColor=colors.console.hi_green,
     objectName="border",
   }
@@ -25,7 +25,9 @@ function drawBorder(
   layer2d.noFill();
   layer2d.stroke(borderColor);
   layer2d.strokeWeight(2);
-  layer2d.rect(x, y, w, h, cornerRadius);
+  let w = xMax - xMin;
+  let h = yMax - yMin;
+  layer2d.rect(xMin, yMin, w, h, cornerRadius);
   // layer2d.rect(25, 25, 0, 0, 50);
   if (frameCount == 1) {
     console.log(
@@ -456,7 +458,7 @@ function getMoveDirections(nNodes) {
 
 function moveNodesInLoop({
   nodes,
-  nSeconds,
+  nFrames,
   moveDiameters,
   moveDirections,
   xMin,
@@ -464,8 +466,12 @@ function moveNodesInLoop({
   yMin,
   yMax,
   clipOutOfBounds=false,
+  frameOffset=0,
 }) {
-  let angle = ((frameCount-1) % (fps * nSeconds)) / (fps * nSeconds) * 2*PI
+  let angle = (
+    ((frameOffset+frameCount-1) % (nFrames)) /
+    (nFrames) * 2*PI
+  );
   for (let i=0; i<nodes.length; i++) {
     let node = nodes[i];
     let moveDiameter = moveDiameters[i];
