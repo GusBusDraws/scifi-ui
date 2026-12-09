@@ -1,8 +1,8 @@
 // Sketch
-let saveAnimation = false
-let gifName = "expand-border.gif"
+let saveAnimation = true;
+let gifName = "expand-border-wip.gif"
 let debug = false;
-let resetAfterLoop = true;
+let resetAfterLoop = !saveAnimation;
 let w = 600;
 let h = 800;
 let fps = 30;
@@ -21,11 +21,11 @@ let durationExpandV = 1;
 let xMinComp1 = 2*margin;
 let xMaxComp1 = 0.75*w;
 let yMinComp1 = 2*margin;
-let yMaxComp1 = 175;
+let yMaxComp1 = 2*margin+115;
 // Comp 2
-let xMinComp2 = w/4;
+let xMinComp2 = 3*margin;
 let xMaxComp2 = w-2*margin;
-let yMinComp2 = h/4;
+let yMinComp2 = yMaxComp1 + margin;
 let yMaxComp2 = h-2*margin;
 // Network
 let xMinNodes = xMinComp2 + 3*margin
@@ -45,11 +45,7 @@ let nodeDiameter = 10;
 let movementDiameters, movementDirections;
 
 function resetSketch() {
-  if (saveAnimation){
-    saveGif(gifName, nSeconds);
-  }
   frameCount = 1;
-  frameRate(fps);
   layer2d = createGraphics(w, h);
   [nodes, edges] = make2DNetwork(
     {
@@ -67,8 +63,12 @@ function resetSketch() {
 }
 
 function setup() {
+  frameRate(fps);
   createCanvas(w, h);
   resetSketch();
+  if (saveAnimation){
+    saveGif(gifName, nSeconds);
+  }
 }
 
 function draw() {
@@ -93,12 +93,12 @@ function draw() {
   let endLoop      = fps*nSeconds // 10 s
   // Text
   let endTextFlickerOn = endExpandV + fps*0.5
-  let endTextOn  = endTextFlickerOn + fps*6.0
+  let endTextOn  = endTextFlickerOn + fps*6.5
   let endTextFlickerOff = endTextOn + fps*0.5
   // Nodes
   let endNodesPreDelay    = endTextFlickerOn + fps*0.0
   let endNodesPopulate    = endNodesPreDelay + fps*1.0
-  let endNodesOn          = endNodesPopulate + fps*4.5
+  let endNodesOn          = endNodesPopulate + fps*5.0
   let endNodesFlickerOff        = endNodesOn + fps*0.5
   let endNodesPostDelay = endNodesFlickerOff + fps*2.5
   // Variable starting values
@@ -257,16 +257,16 @@ function draw() {
       "lines": [
         "f: "+framesPassed,
       ],
-      "x": xMin,
-      "y": yMax + 20,
+      "x": xMinComp2 + (xMaxComp2-xMinComp2)/2 + 2.00*margin,
+      "y": yMaxComp2 - 0.25*margin,
       "centered": false,
     })
     drawText({
       "lines": [
         "s: "+secondsPassed,
       ],
-      "x": w/4 + 20,
-      "y": yMax + 20,
+      "x": xMinComp2 + (xMaxComp2-xMinComp2)/2 + 6*margin,
+      "y": yMaxComp2 - 0.25*margin,
       "centered": false,
     })
 
@@ -277,6 +277,7 @@ function draw() {
       "yMin": yMinComp1,
       "yMax": yMaxComp1,
       "margin": margin,
+      "borderWidth": 1,
       "layer": layer2d,
       "debug": debug,
     })
@@ -310,31 +311,6 @@ function draw() {
       "layer": layer2d,
       "debug": debug,
     })
-    // drawBorder({
-    //   "xMin": xMinComp2,
-    //   "xMax": xMaxComp2,
-    //   "yMin": yMinComp2,
-    //   "yMax": yMaxComp2,
-    //   "margin": margin,
-    //   "layer": layer2d,
-    //   "debug": debug,
-    // })
-    // drawBezierBorder({
-    //   "corners" : [
-    //     [margin, margin],
-    //     [w/2-margin, (margin)],
-    //     [w/2+margin, (2*margin)],
-    //     [w-margin, 2*margin],
-    //     [w-margin, h-(margin)],
-    //     [2*margin, h-margin],
-    //     [2*margin, 0.66*h+margin],
-    //     [margin, 0.66*h-margin],
-    //   ],
-    //   "margin": margin,
-    //   "cornerRadius": margin,
-    //   "layer": layer2d,
-    //   "debug": debug,
-    // })
   }
 
   // Nodes

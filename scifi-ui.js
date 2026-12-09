@@ -18,13 +18,14 @@ function drawBorder(
     yMin,
     yMax,
     cornerRadius=undefined,
+    borderWidth=2,
     borderColor=colors.console.hi_green,
     objectName="border",
   }
 ) {
   layer2d.noFill();
   layer2d.stroke(borderColor);
-  layer2d.strokeWeight(2);
+  layer2d.strokeWeight(borderWidth);
   let w = xMax - xMin;
   let h = yMax - yMin;
   layer2d.rect(xMin, yMin, w, h, cornerRadius);

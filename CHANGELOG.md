@@ -1,5 +1,8 @@
 # Change Log
 
+## 2026-12-09
+- Add `borderWidth` as parameter to `drawBorder()`
+
 ## 2026-12-08
 - Add frameOffset parameter for `moveNodesInLoop()`
 - Add default values for most of the `typeText()` parameters
