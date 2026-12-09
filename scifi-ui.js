@@ -193,12 +193,12 @@ function drawBezierBorder({
 
 function drawText({
   lines,
-  font,
-  fontSize,
-  fontColor,
-  x,
-  y,
-  lineSize,
+  x=width/2,
+  y=height/2,
+  font="Roboto Mono",
+  fontColor=colors.console.hi_green,
+  fontSize=20,
+  lineSize=25,
   centered=true,
 }) {
   layer2d.textFont(font);
