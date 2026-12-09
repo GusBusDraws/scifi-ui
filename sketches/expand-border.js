@@ -23,12 +23,12 @@ let xMaxComp1 = 0.75*w;
 let yMinComp1 = 2*margin;
 let yMaxComp1 = 2*margin+115;
 // Comp 2
-let xMinComp2 = 3*margin;
+let xMinComp2 = 2*margin;
 let xMaxComp2 = w-2*margin;
 let yMinComp2 = yMaxComp1 + margin;
 let yMaxComp2 = h-2*margin;
 // Network
-let xMinNodes = xMinComp2 + 3*margin
+let xMinNodes = xMinComp2 + 4*margin
 let xMaxNodes = xMaxComp2 - 3*margin
 let yMinNodes = yMinComp2 + 3*margin
 let yMaxNodes = yMaxComp2 - 3*margin
@@ -345,15 +345,27 @@ function draw() {
         [xMaxComp2, yMaxComp2-margin],
         [xMinComp2+(xMaxComp2-xMinComp2)/2+margin, yMaxComp2-(margin)],
         [xMinComp2+(xMaxComp2-xMinComp2)/2-margin, yMaxComp2],
-        [xMinComp2+margin, yMaxComp2],
-        [xMinComp2+margin, 0.66*yMaxComp2+margin],
-        [xMinComp2, 0.66*yMaxComp2-margin],
+        [xMinComp2+2*margin, yMaxComp2],
+        [xMinComp2+2*margin, yMinComp2+0.33*yMaxComp2],
+        [xMinComp2+margin, yMinComp2+0.33*yMaxComp2],
+        [xMinComp2, yMinComp2+0.33*yMaxComp2],
       ],
       "margin": margin,
       "cornerRadius": margin,
       "strokeColor": colors.console.hi_green,
       "layer": layer2d,
       "debug": debug,
+    })
+    drawWaveformVertical({
+      "xMin":xMinComp2,
+      "xMax":xMinComp2+1.5*margin,
+      "yMin":yMinComp2+0.33*yMaxComp2+0.5*margin,
+      "yMax":yMaxComp2-0.0*margin,
+      "nWaves": 2,
+      "nCycles": 1,
+      "nFrames": endCompsFlickerOff - endExpandV,
+      "frameOffset": endExpandV,
+      "waveColor": colors.console.md_green,
     })
   }
 

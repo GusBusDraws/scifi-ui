@@ -4,6 +4,7 @@
 - Add `borderWidth` as parameter to `drawBorder()`
 - Replace second durations in text typing functions with number of frames
 - Add typed text to `sketches/expand-border.js`
+- Add `drawWaveformVertical()`
 
 ## 2026-12-08
 - Add frameOffset parameter for `moveNodesInLoop()`

@@ -825,6 +825,40 @@ function drawWaveform({
   layer2d.pop()
 }
 
+function drawWaveformVertical({
+  xMin,
+  xMax,
+  yMin,
+  yMax,
+  a=null,
+  nWaves,
+  nCycles,
+  nFrames,
+  frameOffset=0,
+  waveColor=colors.console.hi_green,
+  waveStrokeWidth=2,
+  layer=layer2d,
+}) {
+  if (a !== undefined){
+    a = (xMax - xMin) / 2;
+  }
+  let h = 2*PI * nWaves / (yMax-yMin);
+  let phase = 2*PI * nCycles * (frameOffset + frameCount - 1) / (nFrames);
+  let yStep = 1;
+
+  layer.push()
+  layer.translate(xMax - a, yMin)
+  layer.stroke(waveColor);
+  layer.strokeWeight(waveStrokeWidth);
+  for (let y = 0; y < yMax-yMin; y+=yStep) {
+    layer.line(
+      a*sin(h*y + phase), y,
+      a*sin(h*(y+yStep) + phase), (y+yStep),
+    )
+  }
+  layer.pop()
+}
+
 function drawFlower() {
   let a = 80;
   let w = PI/24;
