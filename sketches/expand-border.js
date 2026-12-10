@@ -1,6 +1,6 @@
 // Sketch
 let saveAnimation = false;
-let gifName = "expand-border-wip.gif"
+let gifName = "expand-border.gif"
 let debug = false;
 let resetAfterLoop = !saveAnimation;
 let w = 600;
@@ -335,6 +335,21 @@ function draw() {
         "fontSize": 30,
         "lineSize": 35,
       });
+      drawClippedStripes({
+        "xMin": xMaxComp1+margin,
+        "xMax": w-2*margin,
+        "yMin": yMinComp1,
+        "yMax": yMaxComp1,
+        "nFrames": endCompsFlickerOff-endTyping,
+        "frameOffset": 0,
+        "wStripe": 100,
+        "hStripe": 25,
+        "colorStripe": colors.console.hi_orange,
+        "spacing": 50,
+        "angle": PI/6,
+        "hSpeed": 200,
+        "layer": layer2d,
+      })
     }
 
     // Comp 2

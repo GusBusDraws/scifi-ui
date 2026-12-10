@@ -5,6 +5,7 @@
 - Replace second durations in text typing functions with number of frames
 - Add typed text to `sketches/expand-border.js`
 - Add `drawWaveformVertical()`
+- Add `drawClippedStripes()`
 
 ## 2026-12-08
 - Add frameOffset parameter for `moveNodesInLoop()`

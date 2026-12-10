@@ -336,6 +336,51 @@ function typeMultipleLines({
   }
 }
 
+function drawClippedStripes({
+  xMin,
+  xMax,
+  yMin,
+  yMax,
+  nFrames,
+  frameOffset=0,
+  wStripe=100,
+  hStripe=25,
+  colorStripe=colors.console.hi_green,
+  spacing=50,
+  angle=PI/6,
+  hSpeed=200,
+  layer=layer2d,
+}) {
+  let wBounds = xMax - xMin
+  let hBounds = yMax - yMin
+  let nStripesPerHeight = hBounds / spacing
+  layer2d.noStroke();
+  layer2d.fill(colorStripe)
+  let yOffsetStripe = Math.floor(
+    (frameOffset+frameCount-1) % (nFrames) /
+    (nFrames / hSpeed)
+  )
+  console.log(yOffsetStripe)
+  layer.push();
+  layer.beginClip();
+  layer.rect(xMin, yMin, wBounds, hBounds)
+  layer.endClip();
+  layer.rectMode(CENTER)
+  let nStripes = 10;
+  for (let i=0; i<nStripes; i++){
+    layer.push();
+    layer.translate(
+      xMin + wBounds/2,
+      -yOffsetStripe + yMin + hBounds/2 + i*spacing - hBounds/2,
+    );
+    layer.rotate(angle)
+    layer.rect(0, 0, wStripe, hStripe)
+    layer.pop();
+  }
+  layer.pop();
+  layer.rectMode(CORNER)
+}
+
 function getIndexOfNLowest(arr, n) {
   let minVal = [...arr].sort((a, b) => a - b)[n];
   return arr.indexOf(minVal);
