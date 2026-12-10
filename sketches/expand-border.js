@@ -84,9 +84,9 @@ function draw() {
    // Set Timeline Variables //
   ////////////////////////////
   // Border
-  let endDelay     = fps*0.50
-  let endExpandH   = fps*1.00
-  let endExpandV   = fps*1.50
+  let endDelay     = fps*0.00
+  let endExpandH   = fps*0.25
+  let endExpandV   = fps*0.50
   let endHold      = fps*9.00
   let endContractH = fps*9.25
   let endContractV = fps*9.50
@@ -94,12 +94,12 @@ function draw() {
   // Comps
   let endCompsFlickerOn  = endExpandV + fps*0.5
   let endTyping   = endCompsFlickerOn + fps*3.5
-  let endCompsOn          = endTyping + fps*3.0
+  let endCompsOn          = endTyping + fps*4.0
   let endCompsFlickerOff = endCompsOn + fps*0.5
   // Nodes
-  let endNodesPreDelay    = endCompsFlickerOn + fps*0.0
+  let endNodesPreDelay   = endCompsFlickerOn + fps*0.0
   let endNodesPopulate    = endNodesPreDelay + fps*1.0
-  let endNodesOn          = endNodesPopulate + fps*5.0
+  let endNodesOn          = endNodesPopulate + fps*6.0
   let endNodesFlickerOff        = endNodesOn + fps*0.5
   let endNodesPostDelay = endNodesFlickerOff + fps*2.5
   // Variable starting values

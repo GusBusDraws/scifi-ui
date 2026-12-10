@@ -6,6 +6,7 @@
 - Add typed text to `sketches/expand-border.js`
 - Add `drawWaveformVertical()`
 - Add `drawClippedStripes()`
+- Add `graphics/expand-border.gif` to README
 
 ## 2026-12-08
 - Add frameOffset parameter for `moveNodesInLoop()`

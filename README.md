@@ -23,6 +23,14 @@ A library of [p5.js](https://p5js.org) functions for generating scifi-looking mi
 ### gbs-88x31-network.js
 ![An 88x31 button for GusBus.Space](graphics/gbs-88x31-network.gif)
 
+### expand-border.js
+![An interface with an expanding border](graphics/expand-border.gif)
+
+## Create an MP4 from a GIF
+```bash
+in=test&&ffmpeg -i $in\.gif -movflags faststart -pix_fmt yuv420p -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" $in\.mp4
+```
+
 ## Installation for development
 This project uses the p5 + VS Code setup as
 [published by Stef Tervelde and Raphaël de Courville](https://sableraph.notion.site/The-perfect-p5-js-VSCode-setup-for-everyday-creative-coding-414c7eb4fb524da28d53763777d427b8),
