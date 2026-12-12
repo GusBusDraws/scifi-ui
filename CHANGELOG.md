@@ -1,5 +1,30 @@
 # Change Log
 
+## 2026-12-09
+- Add `borderWidth` as parameter to `drawBorder()`
+- Replace second durations in text typing functions with number of frames
+- Add typed text to `sketches/expand-border.js`
+- Add `drawWaveformVertical()`
+- Add `drawClippedStripes()`
+- Add `graphics/expand-border.gif` to README
+
+## 2026-12-08
+- Add frameOffset parameter for `moveNodesInLoop()`
+- Add default values for most of the `typeText()` parameters
+- Add `sketches/expand-border.js`
+
+## 2026-12-04
+- Add `sketches/gbs-88x31.js`
+- Pass function parameters using object destructuring and save old versions in `scifi-ui-legacy.js`
+- Update `drawBezierBorder()` to handle variable `corners`
+- Rename `sketches/gbs-88x31.js` -> `sketches/gbs-88x31-network.js`
+
+## 2026-12-02
+- Add static `drawBezierBorder()`
+
+## 2026-12-01
+- Add parameters `addExtraConnectionsChance` and `extraConnectionsStart` to `make2DNetwork()`
+
 ## 2026-11-30
 - Add `incrementallyDrawRandomWalker()` to draw a looped walker to look like it's growing then shrinking
 - Add `typeMultipleLines()`
