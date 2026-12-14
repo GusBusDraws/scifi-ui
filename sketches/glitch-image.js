@@ -1,7 +1,6 @@
 // Sketch
 let saveAnimation = false;
 let gifName = "glitch-image-wip-3.gif"
-let debug = false;
 let resetAfterLoop = !saveAnimation;
 let w = 600;
 let h = 800;
@@ -28,15 +27,24 @@ let noiseScale = 0.005
 let nonsense1;
 let nonsense2;
 let nonsense3;
+// Debug tools
+let debug = false;
+let lateStart = fps*2.00;
+let earlyEnd  = fps*9.00;
 
 function preload() {
   imageStarsWide = loadImage("assets/nasa-roman-cave/nasa-roman-core-wide-8007-19006.png")
   imageStarsNarrow = loadImage("assets/nasa-roman-cave/nasa-roman-core-narrow-8777-12829.png")
+  imageCaveHsv = loadImage("assets/nasa-roman-cave/iceland-cave-hsv.png")
 }
 
 function resetSketch() {
   frameCount = 1;
+  if (debug){
+    frameCount = lateStart;
+  }
   layer2d = createGraphics(w, h);
+  imageRandom = createGraphics(wImageMax, hImageMax)
   imageGlitch = createGraphics(wImageMax, hImageMax);
   nonsense1 = getRandomCharacters(10);
   nonsense2 = getRandomCharacters(30);
@@ -65,15 +73,16 @@ function draw() {
    // Set Timeline Variables //
   ////////////////////////////
   // Image
-  let endDelay     = fps*0.00
-  let endIntro1    = fps*0.25
-  let endIntro2    = fps*0.50
-  let endStatic    = fps*2.00
-  let endStars     = fps*8.50
-  let endMain      = fps*9.00
-  let endOutro1    = fps*9.25
-  let endOutro2    = fps*9.50
-  let endLoop      = fps*nSeconds // 10 s
+  let endDelay         = fps*0.00
+  let endIntro1        = fps*0.25
+  let endIntro2        = fps*0.50
+  let endStatic        = fps*2.00
+  let endPortalAppears = fps*4.00
+  let endStars         = fps*8.50
+  let endMain          = fps*9.00
+  let endOutro1        = fps*9.25
+  let endOutro2        = fps*9.50
+  let endLoop          = fps*nSeconds // 10 s
   // Timeline
   let secondsVisible = true;
   let textIsTyping = false;
@@ -119,6 +128,10 @@ function draw() {
     starsAreVisible = true;
     textIsTyping = true;
     staticIsVisible = false;
+    xMinImage = xImageCenter - wImageMax/2
+    xMaxImage = xImageCenter + wImageMax/2
+    yMinImage = yImageCenter - hImageMax/2
+    yMaxImage = yImageCenter + hImageMax/2
   } else if (framesPassed < endMain){
     // Hold border steady - Main loop
     //------------------------------------------------------------------------//
@@ -184,8 +197,8 @@ function draw() {
 
   // Static
   if (imageIsVisible){
+    imageGlitch.tint(colors.console.hi_green)
     if (staticIsVisible){
-      imageRandom = createGraphics(wImageMax, hImageMax)
       imageRandom.loadPixels()
     } else if (starsAreVisible){
       imageGlitch.image(imageStarsWide, 0, 0, wImageMax, hImageMax)
@@ -213,7 +226,6 @@ function draw() {
         // imageGlitch.pixels[i + 3] = 255
       }
     }
-    imageGlitch.tint(colors.console.hi_green)
     if (staticIsVisible){
       imageRandom.updatePixels()
       imageGlitch.image(imageRandom, 0, 0, wImageMax, hImageMax)
@@ -283,7 +295,10 @@ function draw() {
   image(layer2d, 0, 0)
   filter(BLUR, 5);
   image(layer2d, 0, 0);
-  if (resetAfterLoop && frameCount == fps * nSeconds) {
+  if (
+    (resetAfterLoop && frameCount == fps * nSeconds) ||
+    (debug && frameCount == earlyEnd)
+  ) {
     resetSketch();
   }
 }
