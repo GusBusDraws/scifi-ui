@@ -338,6 +338,16 @@ function typeMultipleLines({
   }
 }
 
+function getRandomCharacters(nCharacters){
+  let characters = "     ♠♣♥♦←↑→↓↔«»‹›◊¡¿€£¤¥¢‰¶“”„‌¦‡†§©™®¹²³¼½¾·•ªº¨×÷−√∞∩∫±¬~≈≠≡◊øØ≤≥ΔΩαβπµð∂∏∑ƒÆÇÐÑÞßßβæçðñøþÀÁÂÃÄÅÈÉÊËÌÍÎÏÒÓÔÕÖØÙÚÛÜÝàáâãäåèéêëìíîïòóôõöùúûýÿΞ",
+  randomCharacters = ""
+  for (let i=0; i<nCharacters; i++){
+    randomValue = round(random(characters.length))
+    randomCharacters += characters.slice(randomValue, randomValue+1)
+  }
+  return randomCharacters
+}
+
 function drawClippedStripes({
   xMin,
   xMax,
