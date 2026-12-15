@@ -232,7 +232,7 @@ function typeText({
   fontColor,
   lineSize,
   centered=false,
-  nFramesCursorBlink=1,
+  nFramesCursorBlink=30,
   startCursorBlink=true,
   endCursorBlink=true,
 }) {
@@ -288,7 +288,8 @@ function typeMultipleLines({
   y,
   nFrames,
   charactersPerFrame,
-  nFramesEndPause,
+  nFramesStartPause=0,
+  nFramesCursorBlink=30,
   frameOffset=0,
   font="Roboto Mono",
   fontColor=colors.console.hi_green,
@@ -322,8 +323,9 @@ function typeMultipleLines({
           "x": x,
           "y": y+j*lineSize,
           "nFramesTyping": textLines[j].length/charactersPerFrame,
-          "nFramesStartPause": nFramesPerLine - textLines[j].length/charactersPerFrame - nFramesEndPause,
-          "nFramesEndPause": nFramesEndPause,
+          "nFramesStartPause": nFramesStartPause,
+          "nFramesEndPause": nFramesPerLine - textLines[j].length/charactersPerFrame - nFramesStartPause,
+          "nFramesCursorBlink": nFramesCursorBlink,
           "frameOffset": frameOffset,
           "font": font,
           "fontSize": fontSize,
@@ -334,6 +336,24 @@ function typeMultipleLines({
       }
     }
   }
+}
+
+function getRandomCharacters(nCharacters){
+  let characters = "          ♠♣♥♦←↑→↓↔«»‹›◊¡¿€£¤¥¢‰¶“”„‌¦‡†§©™®¹²³¼½¾·•ªº¨×÷−√∞∩∫±¬~≈≠≡◊øØ≤≥ΔΩαβπµð∂∏∑ƒÆÇÐÑÞßßβæçðñøþÀÁÂÃÄÅÈÉÊËÌÍÎÏÒÓÔÕÖØÙÚÛÜÝàáâãäåèéêëìíîïòóôõöùúûýÿΞ",
+  randomCharacters = ""
+  for (let i=0; i<nCharacters; i++){
+    randomValue = round(random(characters.length))
+    randomCharacters += characters.slice(randomValue, randomValue+1)
+  }
+  return randomCharacters
+}
+
+function stringToInts(textString){
+  let ints = ""
+  for (let i=0; i<textString.length; i++){
+    ints += String(floor(random(10)))
+  }
+  return ints
 }
 
 function drawClippedStripes({
