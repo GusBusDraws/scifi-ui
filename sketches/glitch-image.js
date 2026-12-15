@@ -14,10 +14,13 @@ let xMax = w-margin;
 let yMin = margin;
 let yMax = h-margin;
 let start, end, phase;
-let imageGlitch;
+let bufferRandom;
+let bufferStars;
+let bufferCaveHsv;
+let bufferGlitch;
 let imageStarsNarrow;
 let imageStarsWide;
-let imageRandom;
+let imageCaveHsv;
 let wImageMax = w - 4*margin;
 let hImageMax = wImageMax / (800/600);
 let xMinImage, xMaxImage, yMinImage, yMaxImage;
@@ -44,8 +47,10 @@ function resetSketch() {
     frameCount = lateStart;
   }
   layer2d = createGraphics(w, h);
-  imageRandom = createGraphics(wImageMax, hImageMax)
-  imageGlitch = createGraphics(wImageMax, hImageMax);
+  bufferRandom = createGraphics(wImageMax, hImageMax)
+  bufferStars = createGraphics(wImageMax, hImageMax);
+  bufferCaveHsv = createGraphics(wImageMax, hImageMax);
+  bufferGlitch = createGraphics(wImageMax, hImageMax);
   nonsense1 = getRandomCharacters(10);
   nonsense2 = getRandomCharacters(30);
   nonsense3 = getRandomCharacters(15);
@@ -73,23 +78,23 @@ function draw() {
    // Set Timeline Variables //
   ////////////////////////////
   // Image
-  let endDelay         = fps*0.00
-  let endIntro1        = fps*0.25
-  let endIntro2        = fps*0.50
-  let endStatic        = fps*2.00
-  let endPortalAppears = fps*4.00
-  let endStars         = fps*8.50
-  let endMain          = fps*9.00
-  let endOutro1        = fps*9.25
-  let endOutro2        = fps*9.50
-  let endLoop          = fps*nSeconds // 10 s
+  let endDelay       = fps*0.00
+  let endIntro1      = fps*0.25
+  let endIntro2      = fps*0.50
+  let endStatic      = fps*2.00
+  let endStars       = fps*4.00
+  let endPortalOpens = fps*8.50
+  let endMain        = fps*9.00
+  let endOutro1      = fps*9.25
+  let endOutro2      = fps*9.50
+  let endLoop        = fps*nSeconds // 10 s
   // Timeline
   let secondsVisible = true;
   let textIsTyping = false;
   let imageIsVisible = false;
   let staticIsVisible = false;
   let starsAreVisible = false;
-  let noiseIsVisible = false;
+  let portalIsOpening = false;
   if (framesPassed < endDelay) {
     // Pause at the beginning
     phase = "start_delay"
@@ -126,8 +131,19 @@ function draw() {
     phase = "stars_visible"
     imageIsVisible = true;
     starsAreVisible = true;
+    portalIsOpening = false;
     textIsTyping = true;
     staticIsVisible = false;
+    xMinImage = xImageCenter - wImageMax/2
+    xMaxImage = xImageCenter + wImageMax/2
+    yMinImage = yImageCenter - hImageMax/2
+    yMaxImage = yImageCenter + hImageMax/2
+  } else if (framesPassed < endPortalOpens) {
+    phase = "portal_opens"
+    staticIsVisible = false;
+    imageIsVisible = true;
+    starsAreVisible = false;
+    portalIsOpening = true;
     xMinImage = xImageCenter - wImageMax/2
     xMaxImage = xImageCenter + wImageMax/2
     yMinImage = yImageCenter - hImageMax/2
@@ -139,6 +155,7 @@ function draw() {
     imageIsVisible = true;
     staticIsVisible = true;
     starsAreVisible = false;
+    portalIsOpening = false;
   } else if (framesPassed < endOutro1) {
     // Stop drawing nodes separately from edges
     phase = "contract_h"
@@ -175,8 +192,6 @@ function draw() {
     //////////////////////////////////////////
    // Draw according to timeline variables //
   //////////////////////////////////////////
-  // Text
-  //--------------------------------------------------------------------------//
 
   // Border
   //--------------------------------------------------------------------------//
@@ -193,46 +208,66 @@ function draw() {
 
   // Image
   //--------------------------------------------------------------------------//
-  // drawPoint({"x": xImageCenter, "y": yImageCenter})
 
-  // Static
   if (imageIsVisible){
-    imageGlitch.tint(colors.console.hi_green)
+    // Random noise static
+    bufferGlitch.loadPixels()
     if (staticIsVisible){
-      imageRandom.loadPixels()
-    } else if (starsAreVisible){
-      imageGlitch.image(imageStarsWide, 0, 0, wImageMax, hImageMax)
-      imageGlitch.loadPixels()
+      bufferRandom.loadPixels()
     }
-    for (let i=0; i<imageRandom.pixels.length; i+=4){
-      let x = (i/4) % imageRandom.width;
-      let y = Math.floor((i/4) / imageRandom.width);
+    if (starsAreVisible){
+      bufferStars.tint(colors.console.hi_green)
+      bufferStars.image(imageStarsWide, 0, 0, wImageMax, hImageMax)
+      bufferStars.loadPixels()
+    }
+    if (portalIsOpening){
+      bufferStars.image(imageStarsWide, 0, 0, wImageMax, hImageMax)
+      bufferStars.loadPixels()
+      bufferCaveHsv.noTint()
+      bufferCaveHsv.image(imageCaveHsv, 0, 0, wImageMax, hImageMax)
+      bufferCaveHsv.loadPixels()
+    }
+    for (let i=0; i<bufferGlitch.pixels.length; i+=4){
+      let x = (i/4) % bufferGlitch.width;
+      let y = Math.floor((i/4) / bufferGlitch.width);
       if (staticIsVisible){
         // Compute the noise value.
         randomValue = random(255)
-        imageRandom.pixels[i]     = randomValue
-        imageRandom.pixels[i + 1] = randomValue
-        imageRandom.pixels[i + 2] = randomValue
-        imageRandom.pixels[i + 3] = 255
-      } else if (starsAreVisible){
-        // imageGlitch.pixels[i]     = 75
-        // imageGlitch.pixels[i + 1] = imageGlitch.pixels[i + 1]
-        // imageGlitch.pixels[i + 1] = 243
-        // imageGlitch.pixels[i + 2] = 124
-        imageGlitch.pixels[i + 3] = round(255/4 + random(255)/2)
-        // imageGlitch.pixels[i]     = imageGlitch.pixels[i]
-        // imageGlitch.pixels[i + 1] = imageGlitch.pixels[i + 1]
-        // imageGlitch.pixels[i + 2] = imageGlitch.pixels[i + 2]
-        // imageGlitch.pixels[i + 3] = 255
+        bufferRandom.pixels[i]     = randomValue
+        bufferRandom.pixels[i + 1] = randomValue
+        bufferRandom.pixels[i + 2] = randomValue
+        bufferRandom.pixels[i + 3] = round(255/4 + random(255)/2)
+      }
+      if (starsAreVisible){
+        bufferStars.pixels[i + 3] = round(255/4 + random(255)/2)
+      }
+      if (portalIsOpening){
+        if (
+          x > bufferGlitch.width/2-margin &&
+          x < bufferGlitch.width/2+margin
+        ){
+          bufferStars.pixels[i]     = bufferCaveHsv.pixels[i]
+          bufferStars.pixels[i + 1] = bufferCaveHsv.pixels[i + 1]
+          bufferStars.pixels[i + 2] = bufferCaveHsv.pixels[i + 2]
+          bufferStars.pixels[i + 3] = round(255/4 + random(255)/2)
+        }
       }
     }
     if (staticIsVisible){
-      imageRandom.updatePixels()
-      imageGlitch.image(imageRandom, 0, 0, wImageMax, hImageMax)
-    } else if (starsAreVisible){
-      imageGlitch.updatePixels()
+      bufferRandom.updatePixels()
+      bufferGlitch.tint(colors.console.hi_green)
+      bufferGlitch.image(bufferRandom, 0, 0, wImageMax, hImageMax)
+      bufferGlitch.noTint()
     }
-    layer2d.image(imageGlitch, xMinImage, yMinImage)
+    if (starsAreVisible){
+      bufferStars.updatePixels()
+      bufferGlitch.image(bufferStars, 0, 0, wImageMax, hImageMax)
+    }
+    if (portalIsOpening){
+      bufferStars.updatePixels()
+      bufferGlitch.image(bufferStars, 0, 0, wImageMax, hImageMax)
+    }
+    layer2d.image(bufferGlitch, xMinImage, yMinImage)
   }
 
   drawBorder({
@@ -289,6 +324,18 @@ function draw() {
       "fontSize":20,
       "lineSize":25,
       "centered":false,
+    })
+
+    drawText({
+      "lines": [
+        "imageIsVisible: "+imageIsVisible,
+        "staticIsVisible: "+staticIsVisible,
+        "starsAreVisible: "+starsAreVisible,
+        "portalIsOpening: "+portalIsOpening,
+      ],
+      "x": 0.25*w,
+      "y": 0.85*h,
+      "centered": false,
     })
   }
 

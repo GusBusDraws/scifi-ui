@@ -4,6 +4,7 @@
 - Add `getRandomCharacters()` to insert a random string of unique ASCII characters
 - Add `sketches/glitch-image.js`
 - Add `lateStart` and `earlyEnd` to debug mode
+- Make baseline pixel remapping in `sketches/glitch-image.js`
 
 ## 2026-12-09
 - Add `borderWidth` as parameter to `drawBorder()`
