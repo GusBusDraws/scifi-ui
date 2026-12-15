@@ -1,6 +1,6 @@
 // Sketch
 let saveAnimation = false;
-let gifName = "glitch-image-wip-4.gif"
+let gifName = "glitch-image-wip-5.gif"
 let resetAfterLoop = !saveAnimation;
 let w = 600;
 let h = 800;
@@ -266,7 +266,7 @@ function draw() {
       bufferStars.image(imageStarsWide, 0, 0, wImageMax, hImageMax)
       bufferStars.loadPixels()
     }
-    if (portalIsOpening){
+    if (portalIsOpening || portalIsActive){
       bufferStars.tint(colors.console.hi_green)
       bufferStars.image(imageStarsWide, 0, 0, wImageMax, hImageMax)
       bufferStars.loadPixels()
@@ -274,16 +274,6 @@ function draw() {
       bufferGuide.loadPixels()
       bufferCaveHsv.image(imageCaveHsv, 0, 0, wImageMax, hImageMax)
       bufferCaveHsv.loadPixels()
-    }
-    if (portalIsActive){
-      bufferStars.image(imageStarsWide, 0, 0, wImageMax, hImageMax)
-      bufferStars.loadPixels()
-      bufferGuide.image(imageGuide, 0, 0, wImageMax, hImageMax)
-      bufferGuide.loadPixels()
-      bufferCaveHsv.image(imageCaveHsv, 0, 0, wImageMax, hImageMax)
-      bufferCaveHsv.loadPixels()
-      bufferPortal.image(imageStarsNarrow, 0, 0, wImageMax, hImageMax)
-      bufferPortal.loadPixels()
     }
     for (let i=0; i<bufferGlitch.pixels.length; i+=4){
       let x = (i/4) % bufferGlitch.width;
@@ -303,31 +293,12 @@ function draw() {
         let probability = random(1)
         if (
           bufferGuide.pixels[i + 1] == 255
-          && portalIsOpening
+          && (portalIsOpening || portalIsActive)
           && (probability) < 1 - (Math.abs(x-bufferGlitch.width/2) / portalWidth)
         ){
           bufferStars.pixels[i]     = bufferCaveHsv.pixels[i]
           bufferStars.pixels[i + 1] = bufferCaveHsv.pixels[i + 1]
           bufferStars.pixels[i + 2] = bufferCaveHsv.pixels[i + 2]
-          bufferStars.pixels[i + 3] = round(255/4 + random(255)/2)
-        } else if (
-          bufferGuide.pixels[i + 1] == 255
-          && portalIsActive
-        ){
-          let noiseLevel = 255;
-          let noiseScale = 0.009;
-          let noiseSpeed = 0.025;
-          let nx = noiseScale * x;
-          let ny = noiseScale * y;
-          let nt = noiseSpeed * frameCount;
-          let offset = 0.2;
-          let c =  noise(nx, ny, nt);
-          bufferStars.pixels[i]     = c*bufferPortal.pixels[i]
-          bufferStars.pixels[i + 1] = c*bufferPortal.pixels[i + 1]
-          bufferStars.pixels[i + 2] = c*bufferPortal.pixels[i + 2]
-          // bufferStars.pixels[i]     = noiseLevel * noise(nx, ny, nt);
-          // bufferStars.pixels[i + 1] = noiseLevel * noise(nx+offset, ny+offset, nt);
-          // bufferStars.pixels[i + 2] = noiseLevel * noise(nx-offset, ny-offset, nt);
           bufferStars.pixels[i + 3] = round(255/4 + random(255)/2)
         } else if (
           bufferGuide.pixels[i + 1] == 204
@@ -382,11 +353,7 @@ function draw() {
       bufferStars.updatePixels()
       bufferGlitch.image(bufferStars, 0, 0, wImageMax, hImageMax)
     }
-    if (portalIsOpening){
-      bufferStars.updatePixels()
-      bufferGlitch.image(bufferStars, 0, 0, wImageMax, hImageMax)
-    }
-    if (portalIsActive){
+    if (portalIsOpening || portalIsActive){
       bufferStars.updatePixels()
       bufferGlitch.image(bufferStars, 0, 0, wImageMax, hImageMax)
     }
@@ -418,7 +385,10 @@ function draw() {
   }
   drawText({
     "lines": [
-      "phase: "+phase,
+      "phase: "+
+        stringToInts(
+          phase
+        ),
     ],
     "x": 0.5*w,
     "y": 2*margin,
@@ -428,7 +398,7 @@ function draw() {
   if (imageIsVisible){
     typeMultipleLines({
       "textLines": [
-        "Acquiring signal . . .",
+        "Acquiring signal...",
         "",
         "Anomaly detected.",
         "",
@@ -437,7 +407,7 @@ function draw() {
         "",
         nonsense2,
         "",
-        nonsense3+"Goodbye"+nonsense4,
+        nonsense3+"goodbye"+nonsense4,
         "",
       ],
       "x": 2*margin,
