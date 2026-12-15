@@ -26,6 +26,9 @@ A library of [p5.js](https://p5js.org) functions for generating scifi-looking mi
 ### expand-border.js
 ![An interface with an expanding border](graphics/expand-border.gif)
 
+### glitch-image.js
+![A tinted star field with a secondary image that fades in](graphics/glitch-image.gif)
+
 ## Create an MP4 from a GIF
 ```bash
 in=test&&ffmpeg -i $in\.gif -movflags faststart -pix_fmt yuv420p -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" $in\.mp4

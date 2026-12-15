@@ -1,5 +1,8 @@
 # Change Log
 
+## 2026-12-15
+- Add `graphics/glitch-image.gif`
+
 ## 2026-12-13
 - Add `getRandomCharacters()` to insert a random string of unique ASCII characters
 - Add `sketches/glitch-image.js`
