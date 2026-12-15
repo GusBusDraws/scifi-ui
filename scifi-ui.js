@@ -348,6 +348,14 @@ function getRandomCharacters(nCharacters){
   return randomCharacters
 }
 
+function stringToInts(textString){
+  let ints = ""
+  for (let i=0; i<textString.length; i++){
+    ints += String(floor(random(10)))
+  }
+  return ints
+}
+
 function drawClippedStripes({
   xMin,
   xMax,

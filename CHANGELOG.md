@@ -6,6 +6,7 @@
 - Add `lateStart` and `earlyEnd` to debug mode
 - Make baseline pixel remapping in `sketches/glitch-image.js`
 - Add sketch separators using [Text to ASCII Art Generator](https://patorjk.com/software/taag/#p=display&f=Sub-Zero)
+- Add `stringToInts()`
 
 ## 2026-12-09
 - Add `borderWidth` as parameter to `drawBorder()`
