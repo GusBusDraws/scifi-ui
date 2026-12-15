@@ -1,6 +1,6 @@
 // Sketch
 let saveAnimation = false;
-let gifName = "glitch-image-wip-3.gif"
+let gifName = "glitch-image-wip-4.gif"
 let resetAfterLoop = !saveAnimation;
 let w = 600;
 let h = 800;
@@ -18,6 +18,7 @@ let bufferRandom;
 let bufferStars;
 let bufferGuide;
 let bufferCaveHsv;
+let bufferPortal;
 let bufferGlitch;
 let imageStarsNarrow;
 let imageStarsWide;
@@ -33,6 +34,7 @@ let noiseScale = 0.005
 let nonsense1;
 let nonsense2;
 let nonsense3;
+let nonsense4;
 // Debug tools
 let debug = false;
 let lateStart = fps*2.00;
@@ -56,10 +58,12 @@ function resetSketch() {
   bufferStars = createGraphics(wImageMax, hImageMax);
   bufferGuide = createGraphics(wImageMax, hImageMax);
   bufferCaveHsv = createGraphics(wImageMax, hImageMax);
+  bufferPortal = createGraphics(wImageMax, hImageMax);
   bufferGlitch = createGraphics(wImageMax, hImageMax);
   nonsense1 = getRandomCharacters(10);
   nonsense2 = getRandomCharacters(30);
-  nonsense3 = getRandomCharacters(15);
+  nonsense3 = getRandomCharacters(5);
+  nonsense4 = getRandomCharacters(4);
 }
 
 function setup() {
@@ -99,7 +103,8 @@ function draw() {
   let endStatic      = fps*1.00
   let endStars       = fps*2.00
   let endPortalOpens = fps*5.00
-  let endMain        = fps*8.50
+  let startPortal1   = endStars + fps*1.25
+  let endPortal2     = fps*8.50
   let endStatic2     = fps*9.00
   let endOutro1      = fps*9.25
   let endOutro2      = fps*9.50
@@ -162,15 +167,20 @@ function draw() {
     imageIsVisible = true;
     starsAreVisible = false;
     portalIsOpening = true;
+    portalIsActive = false;
     start = endStars
     end = endPortalOpens
+    if (framesPassed > startPortal1) {
+      phase = "portal_1"
+      portalIsActive = true;
+    }
     portalWidth = (framesPassed-start)/(end-start)*(wImageMax)
     xMinImage = xImageCenter - wImageMax/2
     xMaxImage = xImageCenter + wImageMax/2
     yMinImage = yImageCenter - hImageMax/2
     yMaxImage = yImageCenter + hImageMax/2
-  } else if (framesPassed < endMain){
-    phase = "portal"
+  } else if (framesPassed < endPortal2){
+    phase = "portal_2"
     staticIsVisible = false;
     imageIsVisible = true;
     starsAreVisible = false;
@@ -192,7 +202,7 @@ function draw() {
     imageIsVisible = false;
     staticIsVisible = false;
     starsAreVisible = false;
-    start = endMain
+    start = endStatic2
     end = endOutro1
     wImage = (framesPassed-start)/(end-start)*(wImageMax)
     xMinImage = xImageCenter - wImageMax/2 + wImage/2
@@ -272,6 +282,8 @@ function draw() {
       bufferGuide.loadPixels()
       bufferCaveHsv.image(imageCaveHsv, 0, 0, wImageMax, hImageMax)
       bufferCaveHsv.loadPixels()
+      bufferPortal.image(imageStarsNarrow, 0, 0, wImageMax, hImageMax)
+      bufferPortal.loadPixels()
     }
     for (let i=0; i<bufferGlitch.pixels.length; i+=4){
       let x = (i/4) % bufferGlitch.width;
@@ -290,16 +302,36 @@ function draw() {
       if (portalIsOpening || portalIsActive){
         let probability = random(1)
         if (
-          bufferGuide.pixels[i + 1] == 255 &&
-          probability < 1 - (Math.abs(x-bufferGlitch.width/2) / portalWidth)
+          bufferGuide.pixels[i + 1] == 255
+          && portalIsOpening
+          && (probability) < 1 - (Math.abs(x-bufferGlitch.width/2) / portalWidth)
         ){
           bufferStars.pixels[i]     = bufferCaveHsv.pixels[i]
           bufferStars.pixels[i + 1] = bufferCaveHsv.pixels[i + 1]
           bufferStars.pixels[i + 2] = bufferCaveHsv.pixels[i + 2]
           bufferStars.pixels[i + 3] = round(255/4 + random(255)/2)
         } else if (
+          bufferGuide.pixels[i + 1] == 255
+          && portalIsActive
+        ){
+          let noiseLevel = 255;
+          let noiseScale = 0.009;
+          let noiseSpeed = 0.025;
+          let nx = noiseScale * x;
+          let ny = noiseScale * y;
+          let nt = noiseSpeed * frameCount;
+          let offset = 0.2;
+          let c =  noise(nx, ny, nt);
+          bufferStars.pixels[i]     = c*bufferPortal.pixels[i]
+          bufferStars.pixels[i + 1] = c*bufferPortal.pixels[i + 1]
+          bufferStars.pixels[i + 2] = c*bufferPortal.pixels[i + 2]
+          // bufferStars.pixels[i]     = noiseLevel * noise(nx, ny, nt);
+          // bufferStars.pixels[i + 1] = noiseLevel * noise(nx+offset, ny+offset, nt);
+          // bufferStars.pixels[i + 2] = noiseLevel * noise(nx-offset, ny-offset, nt);
+          bufferStars.pixels[i + 3] = round(255/4 + random(255)/2)
+        } else if (
           bufferGuide.pixels[i + 1] == 204
-          && (0.2*probability) < 1 - (Math.abs(x-bufferGlitch.width/2) / portalWidth)
+          && (probability) < 1 - (Math.abs(x-bufferGlitch.width/2) / portalWidth)
           && probability < 0.8
         ){
           // bufferStars.pixels[i]     = bufferCaveHsv.pixels[i]
@@ -396,8 +428,7 @@ function draw() {
   if (imageIsVisible){
     typeMultipleLines({
       "textLines": [
-        "Acquiring signal...",
-        "Signal acquired.",
+        "Acquiring signal . . .",
         "",
         "Anomaly detected.",
         "",
@@ -405,6 +436,8 @@ function draw() {
         "High flux of exotic particles!",
         "",
         nonsense2,
+        "",
+        nonsense3+"Goodbye"+nonsense4,
         "",
       ],
       "x": 2*margin,
